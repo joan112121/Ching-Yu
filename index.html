@@ -112,6 +112,9 @@ nav button[aria-selected=true]{background:var(--butter);color:var(--ink)}
 #logList p{background:#E6F0EA;border-radius:12px;padding:8px 12px;margin:8px 0 4px;white-space:pre-wrap}
 #logList small{display:block;font-size:14px;color:var(--soft)}
 #logDlg .btn{width:100%;margin-top:18px}
+.wipe{display:block;margin:10px auto 0;min-height:44px;padding:6px 18px;border-radius:22px;color:#A3293F;font-size:16px}
+.wipe.sure{background:#A3293F;color:#fff}
+#wipeNote{text-align:center;margin-top:8px}
 
 /* 清單 */
 #list .prog{color:var(--soft);font-size:16px;margin-bottom:14px}
@@ -212,6 +215,8 @@ dialog h3{font-size:22px;margin-bottom:12px}
   <h3 id="logH">答過的題</h3>
   <ul id="logList"></ul>
   <button class="btn quiet" id="logClose">關閉</button>
+  <button class="wipe" id="logWipe">清空，全部重新抽</button>
+  <p class="note" id="wipeNote" role="status" hidden>兩支手機的答題紀錄和回答都會刪掉，不能復原。一起完成的清單不受影響。</p>
 </dialog>
 <dialog id="pickDlg" aria-labelledby="pickH">
   <h3 id="pickH"></h3>
@@ -1197,10 +1202,16 @@ const pushed=ok=>[...S.g.hist,{type:S.g.type,idx:S.g.idx,turn:S.g.turn,answer:S.
 const cardText=(type,idx)=>type==='truth'?TRUTH[idx]:TASK[idx][1];
 /* 收下的卡記進「答過的題」 */
 function logCard(){const g=S.g,q=cardText(g.type,g.idx);const role=turnRole(g.turn);S.log[q+'|'+role]={q,a:g.answer,role,type:g.type,at:Date.now(),del:false,free:false,ts:tick()}}
+const wipeSure=on=>{$('logWipe').classList.toggle('sure',on);$('logWipe').textContent=on?'確定清空':'清空，全部重新抽';$('wipeNote').hidden=!on};
+function wipeLog(){
+  if(!$('logWipe').classList.contains('sure')){wipeSure(true);$('wipeNote').scrollIntoView({block:'end'});return}
+  for(const k in S.log)S.log[k]={...S.log[k],q:'',a:'',del:true,ts:tick()};
+  draft='';$('logDlg').close();setG({hist:[],hearts:0,phase:'idle',answer:'',skips:0});toast('清空了，從頭開始抽');
+}
 function openLog(){
   const a=Object.values(S.log).filter(l=>!l.del).sort((x,y)=>y.at-x.at);
   $('logList').replaceChildren(...a.map(l=>el('li',{},el('span',{textContent:l.q}),l.a?el('p',{textContent:l.a}):null,el('small',{textContent:`${ROLES[l.role].name}，${l.type==='truth'?'真心話':'大冒險'}，${day(l.at)}`}))));
-  $('logDlg').showModal();
+  wipeSure(false);$('logDlg').showModal();
 }
 function back(){
   const h=S.g.hist.at(-1);if(!h)return;draft='';
@@ -1299,7 +1310,7 @@ $('editForm').onsubmit=e=>{e.preventDefault();const v=$('editInput').value.trim(
 $('swTodo').onclick=()=>setView('todo');$('swDone').onclick=()=>setView('done');
 wxBar('addWx',addW,k=>addW=k);
 $('pickSun').onclick=()=>pick('sun');$('pickRain').onclick=()=>pick('rain');$('pickAgain').onclick=()=>pick(pickW);$('pickOk').onclick=()=>{const id=pickId;$('pickDlg').close();if(S.items[id]&&!S.items[id].done)setDone(id,true)};
-$('logClose').onclick=()=>$('logDlg').close();
+$('logWipe').onclick=wipeLog;$('logClose').onclick=()=>$('logDlg').close();
 $('editCancel').onclick=()=>$('editDlg').close();
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientY<r.top)d.close()}});
 if(window.__DEMO)startDemo();else{
