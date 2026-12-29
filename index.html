@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>黏一起</title>
+<meta name="description" content="兩支手機一起玩的情侶小遊戲：真心話大冒險，還有我們的清單">
+<meta name="theme-color" content="#CFE6DC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="黏一起">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 84'%3E%3Cg fill='%23FFA95E'%3E%3Ccircle cx='21' cy='18' r='13'/%3E%3Ccircle cx='79' cy='18' r='13'/%3E%3Cellipse cx='50' cy='42' rx='44' ry='35'/%3E%3C/g%3E%3Cellipse cx='50' cy='56' rx='19' ry='13' fill='%23FFF8EA'/%3E%3Cpath d='M50 11v12M39 12l2 9M61 12l-2 9' stroke='%235B4038' stroke-width='5'/%3E%3Ccircle cx='31' cy='42' r='5'/%3E%3Ccircle cx='69' cy='42' r='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --sky:#CFE6DC; --hill:#A9D0BC; --paper:#FBFDF9; --ink:#2D3F42; --soft:#566B6B;
+  --line:#D5E3DB; --peach:#FFA98A; --taro:#B3A4EE; --butter:#FFD775; --berry:#F28CA6; --sea:#7FC4DE;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:"Huninn","PingFang TC","Noto Sans TC",sans-serif;font-synthesis:none;color:var(--ink);background:var(--sky);font-size:17px;line-height:1.6;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,h3{font-weight:400;line-height:1.3;text-wrap:balance}
+.app{height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow-x:clip}
+
+/* 開場 */
+#home{overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom))}
+#home h1{font-size:46px;letter-spacing:.06em;text-align:center}
+#home .sub{text-align:center;color:var(--soft);margin-bottom:14px}
+.panel{background:var(--paper);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field>span{font-size:15px;color:var(--soft)}
+input[type=text],textarea{width:100%;border:2px solid var(--line);background:#fff;border-radius:14px;padding:11px 14px;font-size:17px;outline:0}
+input[type=text]:focus,textarea:focus{border-color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#7C8F8D}
+#home h2{font-size:25px;text-align:center;margin:26px 0 14px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.who button{background:var(--paper);border-radius:var(--r);padding:20px 10px 16px;font-size:20px;box-shadow:0 5px 0 var(--hill);transition:transform .15s,box-shadow .15s}
+.who button:active{transform:translateY(5px);box-shadow:none}
+.who svg{display:block;width:100%;max-width:120px;margin:0 auto 12px;overflow:visible}
+.btn{min-height:50px;padding:10px 20px;border-radius:25px;background:var(--ink);color:#fff;font-size:18px;transition:transform .12s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.warm{background:var(--peach);color:var(--ink)}
+.btn.quiet{background:#E6F0EA;color:var(--ink)}
+.err{color:#A3293F;font-size:15px}
+
+/* 山坡上的兩隻小老虎 */
+.scene{position:relative;height:150px;flex:none}
+.scene::after{content:"";position:absolute;left:50%;bottom:-26px;width:150%;height:76px;transform:translateX(-50%);border-radius:50% 50% 0 0/100% 100% 0 0;background:var(--hill);z-index:0}
+.mochi{position:absolute;bottom:26px;left:50%;width:92px;z-index:1;padding:0;transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform:translateX(var(--x))}
+.mochi svg{display:block;width:100%;overflow:visible}
+.mochi .body{transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite}
+.mochi.two .body{animation-delay:-1.4s}
+.mochi.one .tail{transform:scaleX(-1);transform-origin:50px 0}
+.mochi.one{--x:-150px}.mochi.two{--x:58px}
+.near .mochi.one{--x:-83px}.near .mochi.two{--x:-9px}
+.mochi svg{transition:transform .9s;transform-origin:50% 100%}.near .one svg{transform:rotate(5deg)}.near .two svg{transform:rotate(-5deg)}
+.mochi.away{opacity:.45}
+.mochi.poke .body{animation:wob .6s}
+@keyframes breathe{50%{transform:scale(1.03,.97)}}
+@keyframes wob{20%{transform:scale(1.18,.8)}45%{transform:scale(.88,1.14)}70%{transform:scale(1.06,.95)}}
+.tag{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:14px;line-height:1.3;white-space:nowrap;max-width:86px;overflow:hidden;text-overflow:ellipsis}
+
+/* 主畫面 */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 18px 0;min-height:52px}
+.status{font-size:15px;min-width:0}
+.pill{background:rgba(255,255,255,.65);border-radius:20px;padding:7px 14px;font-size:15px;min-height:40px;white-space:nowrap}
+main{flex:1;min-height:0;background:var(--paper);border-radius:28px 28px 0 0;overflow-y:auto;padding:20px 20px 28px;position:relative;z-index:2;-webkit-overflow-scrolling:touch}
+nav{background:var(--paper);display:flex;gap:8px;padding:8px 20px calc(10px + env(safe-area-inset-bottom));border-top:2px solid var(--line);z-index:2}
+nav button{flex:1;white-space:nowrap;padding:0 6px;min-height:48px;border-radius:24px;font-size:17px;color:var(--soft)}
+nav button[aria-selected=true]{background:var(--butter);color:var(--ink)}
+
+/* 抽卡 */
+.mode{display:flex;background:#E6F0EA;border-radius:24px;padding:4px;margin-bottom:18px}
+.mode button{flex:1;min-height:42px;border-radius:20px;font-size:16px;color:var(--soft)}
+.mode button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#play h2{font-size:25px;text-align:center;margin-bottom:4px}
+#play .hint{text-align:center;color:var(--soft);font-size:16px;margin-bottom:18px}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.deck{aspect-ratio:3/4;max-height:250px;width:100%;border-radius:var(--r);background:var(--c);font-size:24px;line-height:1.3;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;padding:18px;box-shadow:0 5px 0 var(--d);transition:transform .15s,box-shadow .15s}
+.deck small{font-size:15px;display:block}
+.deck:active:not(:disabled){transform:translateY(5px);box-shadow:none}
+.deck svg{width:52px;align-self:flex-end}
+.t-truth{--c:#FFD775;--d:#E5B84A}.prev{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px auto 0;min-height:44px;padding:6px 18px;font-size:16px;color:var(--soft)}
+.prev svg{width:18px}
+.t-hot{--c:#F7A3B4;--d:#D97C90}
+.hot{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;margin-top:22px;padding:12px 16px;border-radius:18px;background:#FBE6EA}
+.hot small{display:block;font-size:14px;color:var(--soft)}
+.hot i{flex:none;width:52px;height:30px;border-radius:15px;background:#B9A6AA;position:relative;transition:background .2s}
+.hot i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.hot[aria-checked=true] i{background:#D4506C}.hot[aria-checked=true] i::after{transform:translateX(22px)}
+.t-task{--c:#FFB79C;--d:#E8906F}
+.card{background:var(--c);box-shadow:0 5px 0 var(--d);border-radius:var(--r);padding:20px 22px 24px;min-height:190px;display:flex;flex-direction:column;margin-bottom:20px;animation:deal .45s cubic-bezier(.2,1.2,.4,1)}
+.card .kind{font-size:15px}
+.card p{font-size:24px;line-height:1.5;margin:auto 0;padding:14px 0;text-wrap:pretty}
+@keyframes deal{from{transform:translateY(40px) rotate(-5deg);opacity:0}}
+.stack{display:grid;gap:12px}
+.two-btn{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.answer{background:#E6F0EA;border-radius:18px;padding:14px 18px;margin-bottom:16px;overflow-wrap:anywhere;white-space:pre-wrap}
+.answer b{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.wait{text-align:center;color:var(--soft);padding:8px}
+.hearts{display:block;margin:12px auto 0;min-height:44px;padding:4px 16px;color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+#logList li{padding:14px 0;border-bottom:2px solid var(--line);overflow-wrap:anywhere;line-height:1.5}
+#logList p{background:#E6F0EA;border-radius:12px;padding:8px 12px;margin:8px 0 4px;white-space:pre-wrap}
+#logList small{display:block;font-size:14px;color:var(--soft)}
+#logDlg .btn{width:100%;margin-top:18px}
+
+/* 清單 */
+#list .prog{color:var(--soft);font-size:16px;margin-bottom:14px}
+.add{display:flex;gap:10px;margin-bottom:14px}
+.add input{flex:1;min-width:0}
+.add .btn{padding:10px 18px;white-space:nowrap}
+ul{list-style:none;padding:0}
+.item{display:flex;align-items:center;gap:4px;border-bottom:2px solid var(--line);min-height:58px}
+.check{width:46px;height:48px;flex:none;display:grid;place-items:center;margin-left:-8px;padding:0}
+.check i{width:28px;height:28px;border-radius:50%;border:3px solid var(--c);display:grid;place-items:center;background:#fff}
+.done .check i{background:var(--c)}
+.check svg{width:16px;opacity:0}.done .check svg{opacity:1}
+.txt{flex:1;min-width:0;text-align:left;padding:10px 4px;overflow-wrap:anywhere;line-height:1.45}
+.txt small{display:block;color:var(--soft);font-size:14px}
+.del{width:46px;height:48px;flex:none;display:grid;place-items:center;color:var(--soft);margin-right:-10px;padding:0}
+.del svg{width:20px}
+.empty{background:#E6F0EA;border-radius:var(--r);padding:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{background:#fff;border-radius:20px;padding:8px 14px;min-height:42px;font-size:16px}
+
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.pick button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;border-radius:var(--r);background:var(--c);box-shadow:0 4px 0 var(--d);padding:8px 6px}
+.pick button:active{transform:translateY(4px);box-shadow:none}
+.pick svg{width:30px;flex:none}
+.sun{--c:#FFD775;--d:#E5B84A}.rain{--c:#A9D8EA;--d:#78B4CC}
+.add{margin-bottom:10px!important}
+.wx{margin-bottom:14px}
+.item{flex-wrap:wrap}.item .txt{flex:1 1 0}
+.no{font-weight:400;color:var(--soft);margin-right:6px;font-variant-numeric:tabular-nums}
+.tags{flex:0 0 100%;display:flex;gap:6px;padding:0 0 12px 42px}
+.tags button{flex:1;max-width:96px;min-height:40px;border-radius:20px;font-size:15px;color:var(--soft);background:#EDF3EF}
+.tags button[aria-pressed=true]{background:var(--c);color:var(--ink)}
+.tags .back{flex:none;max-width:none;padding:0 16px;color:var(--ink)}
+.tags .any{--c:#BFDCCB}
+#pickCard{margin-bottom:4px;min-height:150px}
+
+/* 彈出 */
+dialog{border:0;padding:24px 22px calc(24px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;width:100%;max-width:480px;margin:auto auto 0;background:var(--paper);color:var(--ink);max-height:88dvh;overflow-y:auto}
+dialog::backdrop{background:rgba(45,63,66,.45)}
+dialog h3{font-size:22px;margin-bottom:12px}
+.note{font-size:15px;color:var(--soft)}
+#toast{position:absolute;left:20px;right:20px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;background:var(--ink);color:#fff;border-radius:18px;padding:10px 10px 10px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
+#toast button{color:var(--butter);padding:6px 12px;min-height:40px;white-space:nowrap}
+.fly{position:absolute;z-index:20;width:26px;pointer-events:none;animation:fly 1.5s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),-210px) rotate(var(--rot));opacity:0}}
+@media (max-height:640px){#game .scene{height:118px}#game .mochi{width:74px}#game .scene.near .mochi.one{--x:-67px}#game .scene.near .mochi.two{--x:-7px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fly{display:none}}
+</style>
+</head>
+<body>
+
+<div class="app" id="home">
+  <h1>黏一起</h1>
+  <p class="sub">兩支手機，一起玩</p>
+  <h2 id="whoH">你是誰？</h2>
+  <div class="who" id="who" role="group" aria-labelledby="whoH"></div>
+  <p class="sub">選一次就好，下次打開直接進來</p>
+</div>
+
+<div class="app" id="game" hidden>
+  <div class="top"><div class="status" id="status" role="status"></div><button class="pill" id="roomBtn"></button></div>
+  <div class="scene" id="scene"></div>
+  <main>
+    <section id="play"></section>
+    <section id="list" hidden>
+      <div class="mode" id="listSw" role="group" aria-label="切換清單"><button id="swTodo"></button><button id="swDone"></button></div>
+      <div id="todoPane">
+      <div class="pick" role="group" aria-label="隨機抽一件來做">
+        <button class="sun" id="pickSun"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7" fill="#FFF8EA" stroke="#2D3F42" stroke-width="2.4"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M26 6l-3 3M9 23l-3 3" stroke="#2D3F42" stroke-width="2.4" stroke-linecap="round"/></svg><span>晴天抽一個</span></button>
+        <button class="rain" id="pickRain"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 17C3 9 9 4 16 4s13 5 13 13z" fill="#FFF8EA" stroke="#2D3F42" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 17v8c0 4-6 4-6 0M16 2v2" fill="none" stroke="#2D3F42" stroke-width="2.4" stroke-linecap="round"/></svg><span>雨天抽一個</span></button>
+      </div>
+      <form class="add" id="addForm"><input type="text" id="addInput" aria-label="想一起完成的事" maxlength="80" autocomplete="off" placeholder="想一起做什麼？"><button class="btn">加入</button></form>
+      <div class="mode wx" id="addWx" role="group" aria-label="適合的天氣"></div>
+      </div>
+      <p class="prog" id="prog"></p>
+      <div id="items"></div>
+    </section>
+  </main>
+  <nav role="tablist"><button role="tab" id="tabPlay">真心話大冒險</button><button role="tab" id="tabList">一起完成的清單</button></nav>
+  <div id="toast" role="status" hidden></div>
+</div>
+
+<dialog id="roomDlg" aria-labelledby="roomH">
+  <h3 id="roomH">邀請另一半</h3>
+  <div class="stack">
+    <button class="btn warm" id="share">傳送邀請連結</button>
+    <p class="note" id="roomNote">對方點開連結就會直接進到同一個房間，角色也幫他選好了。清單存在你們兩人的手機裡，沒連線時也能先寫，下次兩人同時打開就會合併。</p>
+    <button class="btn quiet" id="closeRoom">回到房間</button>
+    <button class="btn quiet" id="swap">角色反了，交換</button>
+  </div>
+</dialog>
+<dialog id="editDlg" aria-labelledby="editH">
+  <h3 id="editH">修改內容</h3>
+  <form class="stack" id="editForm"><input type="text" id="editInput" aria-label="內容" maxlength="80" autocomplete="off"><button class="btn warm">存起來</button><button class="btn quiet" type="button" id="editCancel">取消</button></form>
+</dialog>
+
+<dialog id="logDlg" aria-labelledby="logH">
+  <h3 id="logH">答過的題</h3>
+  <ul id="logList"></ul>
+  <button class="btn quiet" id="logClose">關閉</button>
+</dialog>
+<dialog id="pickDlg" aria-labelledby="pickH">
+  <h3 id="pickH"></h3>
+  <div class="stack"><div class="card" id="pickCard"><p id="pickText"></p></div>
+    <button class="btn warm" id="pickOk">就做這個</button><button class="btn quiet" id="pickAgain">換一個</button></div>
+</dialog>
+
+<script>(()=>{function e(e,t,n,r){Object.defineProperty(e,t,{get:n,set:r,enumerable:!0,configurable:!0})}function t(e){return e&&e.__esModule?e.default:e}class n{constructor(){this.chunkedMTU=16300,this._dataCount=1,this.chunk=e=>{let t=[],n=e.byteLength,r=Math.ceil(n/this.chunkedMTU),i=0,o=0;for(;o<n;){let s=Math.min(n,o+this.chunkedMTU),a=e.slice(o,s),c={__peerData:this._dataCount,n:i,data:a,total:r};t.push(c),o=s,i++}return this._dataCount++,t}}}class r{append_buffer(e){this.flush(),this._parts.push(e)}append(e){this._pieces.push(e)}flush(){if(this._pieces.length>0){let e=new Uint8Array(this._pieces);this._parts.push(e),this._pieces=[]}}toArrayBuffer(){let e=[];for(let t of this._parts)e.push(t);return function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e){let e=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);n.set(e,r),r+=t.byteLength}return n}(e).buffer}constructor(){this.encoder=new TextEncoder,this._pieces=[],this._parts=[]}}function i(e){return new s(e).unpack()}function o(e){let t=new a,n=t.pack(e);return n instanceof Promise?n.then(()=>t.getBuffer()):t.getBuffer()}class s{unpack(){let e;let t=this.unpack_uint8();if(t<128)return t;if((224^t)<32)return(224^t)-32;if((e=160^t)<=15)return this.unpack_raw(e);if((e=176^t)<=15)return this.unpack_string(e);if((e=144^t)<=15)return this.unpack_array(e);if((e=128^t)<=15)return this.unpack_map(e);switch(t){case 192:return null;case 193:case 212:case 213:case 214:case 215:return;case 194:return!1;case 195:return!0;case 202:return this.unpack_float();case 203:return this.unpack_double();case 204:return this.unpack_uint8();case 205:return this.unpack_uint16();case 206:return this.unpack_uint32();case 207:return this.unpack_uint64();case 208:return this.unpack_int8();case 209:return this.unpack_int16();case 210:return this.unpack_int32();case 211:return this.unpack_int64();case 216:return e=this.unpack_uint16(),this.unpack_string(e);case 217:return e=this.unpack_uint32(),this.unpack_string(e);case 218:return e=this.unpack_uint16(),this.unpack_raw(e);case 219:return e=this.unpack_uint32(),this.unpack_raw(e);case 220:return e=this.unpack_uint16(),this.unpack_array(e);case 221:return e=this.unpack_uint32(),this.unpack_array(e);case 222:return e=this.unpack_uint16(),this.unpack_map(e);case 223:return e=this.unpack_uint32(),this.unpack_map(e)}}unpack_uint8(){let e=255&this.dataView[this.index];return this.index++,e}unpack_uint16(){let e=this.read(2),t=(255&e[0])*256+(255&e[1]);return this.index+=2,t}unpack_uint32(){let e=this.read(4),t=((256*e[0]+e[1])*256+e[2])*256+e[3];return this.index+=4,t}unpack_uint64(){let e=this.read(8),t=((((((256*e[0]+e[1])*256+e[2])*256+e[3])*256+e[4])*256+e[5])*256+e[6])*256+e[7];return this.index+=8,t}unpack_int8(){let e=this.unpack_uint8();return e<128?e:e-256}unpack_int16(){let e=this.unpack_uint16();return e<32768?e:e-65536}unpack_int32(){let e=this.unpack_uint32();return e<2147483648?e:e-4294967296}unpack_int64(){let e=this.unpack_uint64();return e<0x7fffffffffffffff?e:e-18446744073709552e3}unpack_raw(e){if(this.length<this.index+e)throw Error(`BinaryPackFailure: index is out of range ${this.index} ${e} ${this.length}`);let t=this.dataBuffer.slice(this.index,this.index+e);return this.index+=e,t}unpack_string(e){let t,n;let r=this.read(e),i=0,o="";for(;i<e;)(t=r[i])<160?(n=t,i++):(192^t)<32?(n=(31&t)<<6|63&r[i+1],i+=2):(224^t)<16?(n=(15&t)<<12|(63&r[i+1])<<6|63&r[i+2],i+=3):(n=(7&t)<<18|(63&r[i+1])<<12|(63&r[i+2])<<6|63&r[i+3],i+=4),o+=String.fromCodePoint(n);return this.index+=e,o}unpack_array(e){let t=Array(e);for(let n=0;n<e;n++)t[n]=this.unpack();return t}unpack_map(e){let t={};for(let n=0;n<e;n++)t[this.unpack()]=this.unpack();return t}unpack_float(){let e=this.unpack_uint32();return(0==e>>31?1:-1)*(8388607&e|8388608)*2**((e>>23&255)-127-23)}unpack_double(){let e=this.unpack_uint32(),t=this.unpack_uint32(),n=(e>>20&2047)-1023;return(0==e>>31?1:-1)*((1048575&e|1048576)*2**(n-20)+t*2**(n-52))}read(e){let t=this.index;if(t+e<=this.length)return this.dataView.subarray(t,t+e);throw Error("BinaryPackFailure: read index out of range")}constructor(e){this.index=0,this.dataBuffer=e,this.dataView=new Uint8Array(this.dataBuffer),this.length=this.dataBuffer.byteLength}}class a{getBuffer(){return this._bufferBuilder.toArrayBuffer()}pack(e){if("string"==typeof e)this.pack_string(e);else if("number"==typeof e)Math.floor(e)===e?this.pack_integer(e):this.pack_double(e);else if("boolean"==typeof e)!0===e?this._bufferBuilder.append(195):!1===e&&this._bufferBuilder.append(194);else if(void 0===e)this._bufferBuilder.append(192);else if("object"==typeof e){if(null===e)this._bufferBuilder.append(192);else{let t=e.constructor;if(e instanceof Array){let t=this.pack_array(e);if(t instanceof Promise)return t.then(()=>this._bufferBuilder.flush())}else if(e instanceof ArrayBuffer)this.pack_bin(new Uint8Array(e));else if("BYTES_PER_ELEMENT"in e)this.pack_bin(new Uint8Array(e.buffer,e.byteOffset,e.byteLength));else if(e instanceof Date)this.pack_string(e.toString());else if(e instanceof Blob)return e.arrayBuffer().then(e=>{this.pack_bin(new Uint8Array(e)),this._bufferBuilder.flush()});else if(t==Object||t.toString().startsWith("class")){let t=this.pack_object(e);if(t instanceof Promise)return t.then(()=>this._bufferBuilder.flush())}else throw Error(`Type "${t.toString()}" not yet supported`)}}else throw Error(`Type "${typeof e}" not yet supported`);this._bufferBuilder.flush()}pack_bin(e){let t=e.length;if(t<=15)this.pack_uint8(160+t);else if(t<=65535)this._bufferBuilder.append(218),this.pack_uint16(t);else if(t<=4294967295)this._bufferBuilder.append(219),this.pack_uint32(t);else throw Error("Invalid length");this._bufferBuilder.append_buffer(e)}pack_string(e){let t=this._textEncoder.encode(e),n=t.length;if(n<=15)this.pack_uint8(176+n);else if(n<=65535)this._bufferBuilder.append(216),this.pack_uint16(n);else if(n<=4294967295)this._bufferBuilder.append(217),this.pack_uint32(n);else throw Error("Invalid length");this._bufferBuilder.append_buffer(t)}pack_array(e){let t=e.length;if(t<=15)this.pack_uint8(144+t);else if(t<=65535)this._bufferBuilder.append(220),this.pack_uint16(t);else if(t<=4294967295)this._bufferBuilder.append(221),this.pack_uint32(t);else throw Error("Invalid length");let n=r=>{if(r<t){let t=this.pack(e[r]);return t instanceof Promise?t.then(()=>n(r+1)):n(r+1)}};return n(0)}pack_integer(e){if(e>=-32&&e<=127)this._bufferBuilder.append(255&e);else if(e>=0&&e<=255)this._bufferBuilder.append(204),this.pack_uint8(e);else if(e>=-128&&e<=127)this._bufferBuilder.append(208),this.pack_int8(e);else if(e>=0&&e<=65535)this._bufferBuilder.append(205),this.pack_uint16(e);else if(e>=-32768&&e<=32767)this._bufferBuilder.append(209),this.pack_int16(e);else if(e>=0&&e<=4294967295)this._bufferBuilder.append(206),this.pack_uint32(e);else if(e>=-2147483648&&e<=2147483647)this._bufferBuilder.append(210),this.pack_int32(e);else if(e>=-0x8000000000000000&&e<=0x7fffffffffffffff)this._bufferBuilder.append(211),this.pack_int64(e);else if(e>=0&&e<=18446744073709552e3)this._bufferBuilder.append(207),this.pack_uint64(e);else throw Error("Invalid integer")}pack_double(e){let t=0;e<0&&(t=1,e=-e);let n=Math.floor(Math.log(e)/Math.LN2),r=Math.floor((e/2**n-1)*4503599627370496),i=t<<31|n+1023<<20|r/4294967296&1048575;this._bufferBuilder.append(203),this.pack_int32(i),this.pack_int32(r%4294967296)}pack_object(e){let t=Object.keys(e),n=t.length;if(n<=15)this.pack_uint8(128+n);else if(n<=65535)this._bufferBuilder.append(222),this.pack_uint16(n);else if(n<=4294967295)this._bufferBuilder.append(223),this.pack_uint32(n);else throw Error("Invalid length");let r=n=>{if(n<t.length){let i=t[n];if(e.hasOwnProperty(i)){this.pack(i);let t=this.pack(e[i]);if(t instanceof Promise)return t.then(()=>r(n+1))}return r(n+1)}};return r(0)}pack_uint8(e){this._bufferBuilder.append(e)}pack_uint16(e){this._bufferBuilder.append(e>>8),this._bufferBuilder.append(255&e)}pack_uint32(e){let t=4294967295&e;this._bufferBuilder.append((4278190080&t)>>>24),this._bufferBuilder.append((16711680&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t)}pack_uint64(e){let t=e/4294967296,n=e%4294967296;this._bufferBuilder.append((4278190080&t)>>>24),this._bufferBuilder.append((16711680&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t),this._bufferBuilder.append((4278190080&n)>>>24),this._bufferBuilder.append((16711680&n)>>>16),this._bufferBuilder.append((65280&n)>>>8),this._bufferBuilder.append(255&n)}pack_int8(e){this._bufferBuilder.append(255&e)}pack_int16(e){this._bufferBuilder.append((65280&e)>>8),this._bufferBuilder.append(255&e)}pack_int32(e){this._bufferBuilder.append(e>>>24&255),this._bufferBuilder.append((16711680&e)>>>16),this._bufferBuilder.append((65280&e)>>>8),this._bufferBuilder.append(255&e)}pack_int64(e){let t=Math.floor(e/4294967296),n=e%4294967296;this._bufferBuilder.append((4278190080&t)>>>24),this._bufferBuilder.append((16711680&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t),this._bufferBuilder.append((4278190080&n)>>>24),this._bufferBuilder.append((16711680&n)>>>16),this._bufferBuilder.append((65280&n)>>>8),this._bufferBuilder.append(255&n)}constructor(){this._bufferBuilder=new r,this._textEncoder=new TextEncoder}}let c=!0,l=!0;function p(e,t,n){let r=e.match(t);return r&&r.length>=n&&parseInt(r[n],10)}function d(e,t,n){if(!e.RTCPeerConnection)return;let r=e.RTCPeerConnection.prototype,i=r.addEventListener;r.addEventListener=function(e,r){if(e!==t)return i.apply(this,arguments);let o=e=>{let t=n(e);t&&(r.handleEvent?r.handleEvent(t):r(t))};return this._eventMap=this._eventMap||{},this._eventMap[t]||(this._eventMap[t]=new Map),this._eventMap[t].set(r,o),i.apply(this,[e,o])};let o=r.removeEventListener;r.removeEventListener=function(e,n){if(e!==t||!this._eventMap||!this._eventMap[t]||!this._eventMap[t].has(n))return o.apply(this,arguments);let r=this._eventMap[t].get(n);return this._eventMap[t].delete(n),0===this._eventMap[t].size&&delete this._eventMap[t],0===Object.keys(this._eventMap).length&&delete this._eventMap,o.apply(this,[e,r])},Object.defineProperty(r,"on"+t,{get(){return this["_on"+t]},set(e){this["_on"+t]&&(this.removeEventListener(t,this["_on"+t]),delete this["_on"+t]),e&&this.addEventListener(t,this["_on"+t]=e)},enumerable:!0,configurable:!0})}function h(e){return"boolean"!=typeof e?Error("Argument type: "+typeof e+". Please use a boolean."):(c=e,e?"adapter.js logging disabled":"adapter.js logging enabled")}function u(e){return"boolean"!=typeof e?Error("Argument type: "+typeof e+". Please use a boolean."):(l=!e,"adapter.js deprecation warnings "+(e?"disabled":"enabled"))}function f(){"object"!=typeof window||c||"undefined"==typeof console||"function"!=typeof console.log||console.log.apply(console,arguments)}function m(e,t){l&&console.warn(e+" is deprecated, please use "+t+" instead.")}function g(e){return"[object Object]"===Object.prototype.toString.call(e)}function y(e,t,n){let r=n?"outbound-rtp":"inbound-rtp",i=new Map;if(null===t)return i;let o=[];return e.forEach(e=>{"track"===e.type&&e.trackIdentifier===t.id&&o.push(e)}),o.forEach(t=>{e.forEach(n=>{n.type===r&&n.trackId===t.id&&function e(t,n,r){!n||r.has(n.id)||(r.set(n.id,n),Object.keys(n).forEach(i=>{i.endsWith("Id")?e(t,t.get(n[i]),r):i.endsWith("Ids")&&n[i].forEach(n=>{e(t,t.get(n),r)})}))}(e,n,i)})}),i}var _,C,b,v,k,T,S,R,P,w,E,D,x,I,M,O,j={};function L(e,t){let n=e&&e.navigator;if(!n.mediaDevices)return;let r=function(e){if("object"!=typeof e||e.mandatory||e.optional)return e;let t={};return Object.keys(e).forEach(n=>{if("require"===n||"advanced"===n||"mediaSource"===n)return;let r="object"==typeof e[n]?e[n]:{ideal:e[n]};void 0!==r.exact&&"number"==typeof r.exact&&(r.min=r.max=r.exact);let i=function(e,t){return e?e+t.charAt(0).toUpperCase()+t.slice(1):"deviceId"===t?"sourceId":t};if(void 0!==r.ideal){t.optional=t.optional||[];let e={};"number"==typeof r.ideal?(e[i("min",n)]=r.ideal,t.optional.push(e),(e={})[i("max",n)]=r.ideal):e[i("",n)]=r.ideal,t.optional.push(e)}void 0!==r.exact&&"number"!=typeof r.exact?(t.mandatory=t.mandatory||{},t.mandatory[i("",n)]=r.exact):["min","max"].forEach(e=>{void 0!==r[e]&&(t.mandatory=t.mandatory||{},t.mandatory[i(e,n)]=r[e])})}),e.advanced&&(t.optional=(t.optional||[]).concat(e.advanced)),t},i=function(e,i){if(t.version>=61)return i(e);if((e=JSON.parse(JSON.stringify(e)))&&"object"==typeof e.audio){let t=function(e,t,n){t in e&&!(n in e)&&(e[n]=e[t],delete e[t])};t((e=JSON.parse(JSON.stringify(e))).audio,"autoGainControl","googAutoGainControl"),t(e.audio,"noiseSuppression","googNoiseSuppression"),e.audio=r(e.audio)}if(e&&"object"==typeof e.video){let o=e.video.facingMode;o=o&&("object"==typeof o?o:{ideal:o});let s=t.version<66;if(o&&("user"===o.exact||"environment"===o.exact||"user"===o.ideal||"environment"===o.ideal)&&!(n.mediaDevices.getSupportedConstraints&&n.mediaDevices.getSupportedConstraints().facingMode&&!s)){let t;if(delete e.video.facingMode,"environment"===o.exact||"environment"===o.ideal?t=["back","rear"]:("user"===o.exact||"user"===o.ideal)&&(t=["front"]),t)return n.mediaDevices.enumerateDevices().then(n=>{let s=(n=n.filter(e=>"videoinput"===e.kind)).find(e=>t.some(t=>e.label.toLowerCase().includes(t)));return!s&&n.length&&t.includes("back")&&(s=n[n.length-1]),s&&(e.video.deviceId=o.exact?{exact:s.deviceId}:{ideal:s.deviceId}),e.video=r(e.video),f("chrome: "+JSON.stringify(e)),i(e)})}e.video=r(e.video)}return f("chrome: "+JSON.stringify(e)),i(e)},o=function(e){return t.version>=64?e:{name:({PermissionDeniedError:"NotAllowedError",PermissionDismissedError:"NotAllowedError",InvalidStateError:"NotAllowedError",DevicesNotFoundError:"NotFoundError",ConstraintNotSatisfiedError:"OverconstrainedError",TrackStartError:"NotReadableError",MediaDeviceFailedDueToShutdown:"NotAllowedError",MediaDeviceKillSwitchOn:"NotAllowedError",TabCaptureError:"AbortError",ScreenCaptureError:"AbortError",DeviceCaptureError:"AbortError"})[e.name]||e.name,message:e.message,constraint:e.constraint||e.constraintName,toString(){return this.name+(this.message&&": ")+this.message}}};if(n.getUserMedia=(function(e,t,r){i(e,e=>{n.webkitGetUserMedia(e,t,e=>{r&&r(o(e))})})}).bind(n),n.mediaDevices.getUserMedia){let e=n.mediaDevices.getUserMedia.bind(n.mediaDevices);n.mediaDevices.getUserMedia=function(t){return i(t,t=>e(t).then(e=>{if(t.audio&&!e.getAudioTracks().length||t.video&&!e.getVideoTracks().length)throw e.getTracks().forEach(e=>{e.stop()}),new DOMException("","NotFoundError");return e},e=>Promise.reject(o(e))))}}}function A(e){e.MediaStream=e.MediaStream||e.webkitMediaStream}function B(e){if("object"!=typeof e||!e.RTCPeerConnection||"ontrack"in e.RTCPeerConnection.prototype)d(e,"track",e=>(e.transceiver||Object.defineProperty(e,"transceiver",{value:{receiver:e.receiver}}),e));else{Object.defineProperty(e.RTCPeerConnection.prototype,"ontrack",{get(){return this._ontrack},set(e){this._ontrack&&this.removeEventListener("track",this._ontrack),this.addEventListener("track",this._ontrack=e)},enumerable:!0,configurable:!0});let t=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){return this._ontrackpoly||(this._ontrackpoly=t=>{t.stream.addEventListener("addtrack",n=>{let r;r=e.RTCPeerConnection.prototype.getReceivers?this.getReceivers().find(e=>e.track&&e.track.id===n.track.id):{track:n.track};let i=new Event("track");i.track=n.track,i.receiver=r,i.transceiver={receiver:r},i.streams=[t.stream],this.dispatchEvent(i)}),t.stream.getTracks().forEach(n=>{let r;r=e.RTCPeerConnection.prototype.getReceivers?this.getReceivers().find(e=>e.track&&e.track.id===n.id):{track:n};let i=new Event("track");i.track=n,i.receiver=r,i.transceiver={receiver:r},i.streams=[t.stream],this.dispatchEvent(i)})},this.addEventListener("addstream",this._ontrackpoly)),t.apply(this,arguments)}}}function F(e){if("object"==typeof e&&e.RTCPeerConnection&&!("getSenders"in e.RTCPeerConnection.prototype)&&"createDTMFSender"in e.RTCPeerConnection.prototype){let t=function(e,t){return{track:t,get dtmf(){return void 0===this._dtmf&&("audio"===t.kind?this._dtmf=e.createDTMFSender(t):this._dtmf=null),this._dtmf},_pc:e}};if(!e.RTCPeerConnection.prototype.getSenders){e.RTCPeerConnection.prototype.getSenders=function(){return this._senders=this._senders||[],this._senders.slice()};let n=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addTrack=function(e,r){let i=n.apply(this,arguments);return i||(i=t(this,e),this._senders.push(i)),i};let r=e.RTCPeerConnection.prototype.removeTrack;e.RTCPeerConnection.prototype.removeTrack=function(e){r.apply(this,arguments);let t=this._senders.indexOf(e);-1!==t&&this._senders.splice(t,1)}}let n=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(e){this._senders=this._senders||[],n.apply(this,[e]),e.getTracks().forEach(e=>{this._senders.push(t(this,e))})};let r=e.RTCPeerConnection.prototype.removeStream;e.RTCPeerConnection.prototype.removeStream=function(e){this._senders=this._senders||[],r.apply(this,[e]),e.getTracks().forEach(e=>{let t=this._senders.find(t=>t.track===e);t&&this._senders.splice(this._senders.indexOf(t),1)})}}else if("object"==typeof e&&e.RTCPeerConnection&&"getSenders"in e.RTCPeerConnection.prototype&&"createDTMFSender"in e.RTCPeerConnection.prototype&&e.RTCRtpSender&&!("dtmf"in e.RTCRtpSender.prototype)){let t=e.RTCPeerConnection.prototype.getSenders;e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e},Object.defineProperty(e.RTCRtpSender.prototype,"dtmf",{get(){return void 0===this._dtmf&&("audio"===this.track.kind?this._dtmf=this._pc.createDTMFSender(this.track):this._dtmf=null),this._dtmf}})}}function U(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender&&e.RTCRtpReceiver))return;if(!("getStats"in e.RTCRtpSender.prototype)){let t=e.RTCPeerConnection.prototype.getSenders;t&&(e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e});let n=e.RTCPeerConnection.prototype.addTrack;n&&(e.RTCPeerConnection.prototype.addTrack=function(){let e=n.apply(this,arguments);return e._pc=this,e}),e.RTCRtpSender.prototype.getStats=function(){let e=this;return this._pc.getStats().then(t=>y(t,e.track,!0))}}if(!("getStats"in e.RTCRtpReceiver.prototype)){let t=e.RTCPeerConnection.prototype.getReceivers;t&&(e.RTCPeerConnection.prototype.getReceivers=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e}),d(e,"track",e=>(e.receiver._pc=e.srcElement,e)),e.RTCRtpReceiver.prototype.getStats=function(){let e=this;return this._pc.getStats().then(t=>y(t,e.track,!1))}}if(!("getStats"in e.RTCRtpSender.prototype&&"getStats"in e.RTCRtpReceiver.prototype))return;let t=e.RTCPeerConnection.prototype.getStats;e.RTCPeerConnection.prototype.getStats=function(){if(arguments.length>0&&arguments[0]instanceof e.MediaStreamTrack){let e,t,n;let r=arguments[0];return(this.getSenders().forEach(t=>{t.track===r&&(e?n=!0:e=t)}),this.getReceivers().forEach(e=>(e.track===r&&(t?n=!0:t=e),e.track===r)),n||e&&t)?Promise.reject(new DOMException("There are more than one sender or receiver for the track.","InvalidAccessError")):e?e.getStats():t?t.getStats():Promise.reject(new DOMException("There is no sender or receiver for the track.","InvalidAccessError"))}return t.apply(this,arguments)}}function z(e){e.RTCPeerConnection.prototype.getLocalStreams=function(){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},Object.keys(this._shimmedLocalStreams).map(e=>this._shimmedLocalStreams[e][0])};let t=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addTrack=function(e,n){if(!n)return t.apply(this,arguments);this._shimmedLocalStreams=this._shimmedLocalStreams||{};let r=t.apply(this,arguments);return this._shimmedLocalStreams[n.id]?-1===this._shimmedLocalStreams[n.id].indexOf(r)&&this._shimmedLocalStreams[n.id].push(r):this._shimmedLocalStreams[n.id]=[n,r],r};let n=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(e){this._shimmedLocalStreams=this._shimmedLocalStreams||{},e.getTracks().forEach(e=>{if(this.getSenders().find(t=>t.track===e))throw new DOMException("Track already exists.","InvalidAccessError")});let t=this.getSenders();n.apply(this,arguments);let r=this.getSenders().filter(e=>-1===t.indexOf(e));this._shimmedLocalStreams[e.id]=[e].concat(r)};let r=e.RTCPeerConnection.prototype.removeStream;e.RTCPeerConnection.prototype.removeStream=function(e){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},delete this._shimmedLocalStreams[e.id],r.apply(this,arguments)};let i=e.RTCPeerConnection.prototype.removeTrack;e.RTCPeerConnection.prototype.removeTrack=function(e){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},e&&Object.keys(this._shimmedLocalStreams).forEach(t=>{let n=this._shimmedLocalStreams[t].indexOf(e);-1!==n&&this._shimmedLocalStreams[t].splice(n,1),1===this._shimmedLocalStreams[t].length&&delete this._shimmedLocalStreams[t]}),i.apply(this,arguments)}}function N(e,t){if(!e.RTCPeerConnection)return;if(e.RTCPeerConnection.prototype.addTrack&&t.version>=65)return z(e);let n=e.RTCPeerConnection.prototype.getLocalStreams;e.RTCPeerConnection.prototype.getLocalStreams=function(){let e=n.apply(this);return this._reverseStreams=this._reverseStreams||{},e.map(e=>this._reverseStreams[e.id])};let r=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(t){if(this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},t.getTracks().forEach(e=>{if(this.getSenders().find(t=>t.track===e))throw new DOMException("Track already exists.","InvalidAccessError")}),!this._reverseStreams[t.id]){let n=new e.MediaStream(t.getTracks());this._streams[t.id]=n,this._reverseStreams[n.id]=t,t=n}r.apply(this,[t])};let i=e.RTCPeerConnection.prototype.removeStream;function o(e,t){let n=t.sdp;return Object.keys(e._reverseStreams||[]).forEach(t=>{let r=e._reverseStreams[t],i=e._streams[r.id];n=n.replace(RegExp(i.id,"g"),r.id)}),new RTCSessionDescription({type:t.type,sdp:n})}e.RTCPeerConnection.prototype.removeStream=function(e){this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},i.apply(this,[this._streams[e.id]||e]),delete this._reverseStreams[this._streams[e.id]?this._streams[e.id].id:e.id],delete this._streams[e.id]},e.RTCPeerConnection.prototype.addTrack=function(t,n){if("closed"===this.signalingState)throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");let r=[].slice.call(arguments,1);if(1!==r.length||!r[0].getTracks().find(e=>e===t))throw new DOMException("The adapter.js addTrack polyfill only supports a single  stream which is associated with the specified track.","NotSupportedError");if(this.getSenders().find(e=>e.track===t))throw new DOMException("Track already exists.","InvalidAccessError");this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{};let i=this._streams[n.id];if(i)i.addTrack(t),Promise.resolve().then(()=>{this.dispatchEvent(new Event("negotiationneeded"))});else{let r=new e.MediaStream([t]);this._streams[n.id]=r,this._reverseStreams[r.id]=n,this.addStream(r)}return this.getSenders().find(e=>e.track===t)},["createOffer","createAnswer"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){let e=arguments,t=arguments.length&&"function"==typeof arguments[0];return t?n.apply(this,[t=>{let n=o(this,t);e[0].apply(null,[n])},t=>{e[1]&&e[1].apply(null,t)},arguments[2]]):n.apply(this,arguments).then(e=>o(this,e))}})[t]});let s=e.RTCPeerConnection.prototype.setLocalDescription;e.RTCPeerConnection.prototype.setLocalDescription=function(){var e,t;let n;return arguments.length&&arguments[0].type&&(arguments[0]=(e=this,t=arguments[0],n=t.sdp,Object.keys(e._reverseStreams||[]).forEach(t=>{let r=e._reverseStreams[t],i=e._streams[r.id];n=n.replace(RegExp(r.id,"g"),i.id)}),new RTCSessionDescription({type:t.type,sdp:n}))),s.apply(this,arguments)};let a=Object.getOwnPropertyDescriptor(e.RTCPeerConnection.prototype,"localDescription");Object.defineProperty(e.RTCPeerConnection.prototype,"localDescription",{get(){let e=a.get.apply(this);return""===e.type?e:o(this,e)}}),e.RTCPeerConnection.prototype.removeTrack=function(e){let t;if("closed"===this.signalingState)throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");if(!e._pc)throw new DOMException("Argument 1 of RTCPeerConnection.removeTrack does not implement interface RTCRtpSender.","TypeError");if(e._pc!==this)throw new DOMException("Sender was not created by this connection.","InvalidAccessError");this._streams=this._streams||{},Object.keys(this._streams).forEach(n=>{this._streams[n].getTracks().find(t=>e.track===t)&&(t=this._streams[n])}),t&&(1===t.getTracks().length?this.removeStream(this._reverseStreams[t.id]):t.removeTrack(e.track),this.dispatchEvent(new Event("negotiationneeded")))}}function $(e,t){!e.RTCPeerConnection&&e.webkitRTCPeerConnection&&(e.RTCPeerConnection=e.webkitRTCPeerConnection),e.RTCPeerConnection&&t.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){return arguments[0]=new("addIceCandidate"===t?e.RTCIceCandidate:e.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}})[t]})}function J(e,t){d(e,"negotiationneeded",e=>{let n=e.target;if(!(t.version<72)&&(!n.getConfiguration||"plan-b"!==n.getConfiguration().sdpSemantics)||"stable"===n.signalingState)return e})}e(j,"shimMediaStream",()=>A),e(j,"shimOnTrack",()=>B),e(j,"shimGetSendersWithDtmf",()=>F),e(j,"shimSenderReceiverGetStats",()=>U),e(j,"shimAddTrackRemoveTrackWithNative",()=>z),e(j,"shimAddTrackRemoveTrack",()=>N),e(j,"shimPeerConnection",()=>$),e(j,"fixNegotiationNeeded",()=>J),e(j,"shimGetUserMedia",()=>L);var V={};function G(e,t){let n=e&&e.navigator,r=e&&e.MediaStreamTrack;if(n.getUserMedia=function(e,t,r){m("navigator.getUserMedia","navigator.mediaDevices.getUserMedia"),n.mediaDevices.getUserMedia(e).then(t,r)},!(t.version>55&&"autoGainControl"in n.mediaDevices.getSupportedConstraints())){let e=function(e,t,n){t in e&&!(n in e)&&(e[n]=e[t],delete e[t])},t=n.mediaDevices.getUserMedia.bind(n.mediaDevices);if(n.mediaDevices.getUserMedia=function(n){return"object"==typeof n&&"object"==typeof n.audio&&(e((n=JSON.parse(JSON.stringify(n))).audio,"autoGainControl","mozAutoGainControl"),e(n.audio,"noiseSuppression","mozNoiseSuppression")),t(n)},r&&r.prototype.getSettings){let t=r.prototype.getSettings;r.prototype.getSettings=function(){let n=t.apply(this,arguments);return e(n,"mozAutoGainControl","autoGainControl"),e(n,"mozNoiseSuppression","noiseSuppression"),n}}if(r&&r.prototype.applyConstraints){let t=r.prototype.applyConstraints;r.prototype.applyConstraints=function(n){return"audio"===this.kind&&"object"==typeof n&&(e(n=JSON.parse(JSON.stringify(n)),"autoGainControl","mozAutoGainControl"),e(n,"noiseSuppression","mozNoiseSuppression")),t.apply(this,[n])}}}}function W(e,t){e.navigator.mediaDevices&&"getDisplayMedia"in e.navigator.mediaDevices||!e.navigator.mediaDevices||(e.navigator.mediaDevices.getDisplayMedia=function(n){if(!(n&&n.video)){let e=new DOMException("getDisplayMedia without video constraints is undefined");return e.name="NotFoundError",e.code=8,Promise.reject(e)}return!0===n.video?n.video={mediaSource:t}:n.video.mediaSource=t,e.navigator.mediaDevices.getUserMedia(n)})}function H(e){"object"==typeof e&&e.RTCTrackEvent&&"receiver"in e.RTCTrackEvent.prototype&&!("transceiver"in e.RTCTrackEvent.prototype)&&Object.defineProperty(e.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function Y(e,t){if("object"!=typeof e||!(e.RTCPeerConnection||e.mozRTCPeerConnection))return;!e.RTCPeerConnection&&e.mozRTCPeerConnection&&(e.RTCPeerConnection=e.mozRTCPeerConnection),t.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){return arguments[0]=new("addIceCandidate"===t?e.RTCIceCandidate:e.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}})[t]});let n={inboundrtp:"inbound-rtp",outboundrtp:"outbound-rtp",candidatepair:"candidate-pair",localcandidate:"local-candidate",remotecandidate:"remote-candidate"},r=e.RTCPeerConnection.prototype.getStats;e.RTCPeerConnection.prototype.getStats=function(){let[e,i,o]=arguments;return r.apply(this,[e||null]).then(e=>{if(t.version<53&&!i)try{e.forEach(e=>{e.type=n[e.type]||e.type})}catch(t){if("TypeError"!==t.name)throw t;e.forEach((t,r)=>{e.set(r,Object.assign({},t,{type:n[t.type]||t.type}))})}return e}).then(i,o)}}function K(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender)||e.RTCRtpSender&&"getStats"in e.RTCRtpSender.prototype)return;let t=e.RTCPeerConnection.prototype.getSenders;t&&(e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e});let n=e.RTCPeerConnection.prototype.addTrack;n&&(e.RTCPeerConnection.prototype.addTrack=function(){let e=n.apply(this,arguments);return e._pc=this,e}),e.RTCRtpSender.prototype.getStats=function(){return this.track?this._pc.getStats(this.track):Promise.resolve(new Map)}}function X(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender)||e.RTCRtpSender&&"getStats"in e.RTCRtpReceiver.prototype)return;let t=e.RTCPeerConnection.prototype.getReceivers;t&&(e.RTCPeerConnection.prototype.getReceivers=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e}),d(e,"track",e=>(e.receiver._pc=e.srcElement,e)),e.RTCRtpReceiver.prototype.getStats=function(){return this._pc.getStats(this.track)}}function q(e){!e.RTCPeerConnection||"removeStream"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.removeStream=function(e){m("removeStream","removeTrack"),this.getSenders().forEach(t=>{t.track&&e.getTracks().includes(t.track)&&this.removeTrack(t)})})}function Q(e){e.DataChannel&&!e.RTCDataChannel&&(e.RTCDataChannel=e.DataChannel)}function Z(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.addTransceiver;t&&(e.RTCPeerConnection.prototype.addTransceiver=function(){this.setParametersPromises=[];let e=arguments[1]&&arguments[1].sendEncodings;void 0===e&&(e=[]);let n=(e=[...e]).length>0;n&&e.forEach(e=>{if("rid"in e&&!/^[a-z0-9]{0,16}$/i.test(e.rid))throw TypeError("Invalid RID value provided.");if("scaleResolutionDownBy"in e&&!(parseFloat(e.scaleResolutionDownBy)>=1))throw RangeError("scale_resolution_down_by must be >= 1.0");if("maxFramerate"in e&&!(parseFloat(e.maxFramerate)>=0))throw RangeError("max_framerate must be >= 0.0")});let r=t.apply(this,arguments);if(n){let{sender:t}=r,n=t.getParameters();"encodings"in n&&(1!==n.encodings.length||0!==Object.keys(n.encodings[0]).length)||(n.encodings=e,t.sendEncodings=e,this.setParametersPromises.push(t.setParameters(n).then(()=>{delete t.sendEncodings}).catch(()=>{delete t.sendEncodings})))}return r})}function ee(e){if(!("object"==typeof e&&e.RTCRtpSender))return;let t=e.RTCRtpSender.prototype.getParameters;t&&(e.RTCRtpSender.prototype.getParameters=function(){let e=t.apply(this,arguments);return"encodings"in e||(e.encodings=[].concat(this.sendEncodings||[{}])),e})}function et(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.createOffer;e.RTCPeerConnection.prototype.createOffer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>t.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):t.apply(this,arguments)}}function en(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.createAnswer;e.RTCPeerConnection.prototype.createAnswer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>t.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):t.apply(this,arguments)}}e(V,"shimOnTrack",()=>H),e(V,"shimPeerConnection",()=>Y),e(V,"shimSenderGetStats",()=>K),e(V,"shimReceiverGetStats",()=>X),e(V,"shimRemoveStream",()=>q),e(V,"shimRTCDataChannel",()=>Q),e(V,"shimAddTransceiver",()=>Z),e(V,"shimGetParameters",()=>ee),e(V,"shimCreateOffer",()=>et),e(V,"shimCreateAnswer",()=>en),e(V,"shimGetUserMedia",()=>G),e(V,"shimGetDisplayMedia",()=>W);var er={};function ei(e){if("object"==typeof e&&e.RTCPeerConnection){if("getLocalStreams"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.getLocalStreams=function(){return this._localStreams||(this._localStreams=[]),this._localStreams}),!("addStream"in e.RTCPeerConnection.prototype)){let t=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addStream=function(e){this._localStreams||(this._localStreams=[]),this._localStreams.includes(e)||this._localStreams.push(e),e.getAudioTracks().forEach(n=>t.call(this,n,e)),e.getVideoTracks().forEach(n=>t.call(this,n,e))},e.RTCPeerConnection.prototype.addTrack=function(e,...n){return n&&n.forEach(e=>{this._localStreams?this._localStreams.includes(e)||this._localStreams.push(e):this._localStreams=[e]}),t.apply(this,arguments)}}"removeStream"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.removeStream=function(e){this._localStreams||(this._localStreams=[]);let t=this._localStreams.indexOf(e);if(-1===t)return;this._localStreams.splice(t,1);let n=e.getTracks();this.getSenders().forEach(e=>{n.includes(e.track)&&this.removeTrack(e)})})}}function eo(e){if("object"==typeof e&&e.RTCPeerConnection&&("getRemoteStreams"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.getRemoteStreams=function(){return this._remoteStreams?this._remoteStreams:[]}),!("onaddstream"in e.RTCPeerConnection.prototype))){Object.defineProperty(e.RTCPeerConnection.prototype,"onaddstream",{get(){return this._onaddstream},set(e){this._onaddstream&&(this.removeEventListener("addstream",this._onaddstream),this.removeEventListener("track",this._onaddstreampoly)),this.addEventListener("addstream",this._onaddstream=e),this.addEventListener("track",this._onaddstreampoly=e=>{e.streams.forEach(e=>{if(this._remoteStreams||(this._remoteStreams=[]),this._remoteStreams.includes(e))return;this._remoteStreams.push(e);let t=new Event("addstream");t.stream=e,this.dispatchEvent(t)})})}});let t=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){let e=this;return this._onaddstreampoly||this.addEventListener("track",this._onaddstreampoly=function(t){t.streams.forEach(t=>{if(e._remoteStreams||(e._remoteStreams=[]),e._remoteStreams.indexOf(t)>=0)return;e._remoteStreams.push(t);let n=new Event("addstream");n.stream=t,e.dispatchEvent(n)})}),t.apply(e,arguments)}}}function es(e){if("object"!=typeof e||!e.RTCPeerConnection)return;let t=e.RTCPeerConnection.prototype,n=t.createOffer,r=t.createAnswer,i=t.setLocalDescription,o=t.setRemoteDescription,s=t.addIceCandidate;t.createOffer=function(e,t){let r=arguments.length>=2?arguments[2]:arguments[0],i=n.apply(this,[r]);return t?(i.then(e,t),Promise.resolve()):i},t.createAnswer=function(e,t){let n=arguments.length>=2?arguments[2]:arguments[0],i=r.apply(this,[n]);return t?(i.then(e,t),Promise.resolve()):i};let a=function(e,t,n){let r=i.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r};t.setLocalDescription=a,a=function(e,t,n){let r=o.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r},t.setRemoteDescription=a,a=function(e,t,n){let r=s.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r},t.addIceCandidate=a}function ea(e){let t=e&&e.navigator;if(t.mediaDevices&&t.mediaDevices.getUserMedia){let e=t.mediaDevices,n=e.getUserMedia.bind(e);t.mediaDevices.getUserMedia=e=>n(ec(e))}!t.getUserMedia&&t.mediaDevices&&t.mediaDevices.getUserMedia&&(t.getUserMedia=(function(e,n,r){t.mediaDevices.getUserMedia(e).then(n,r)}).bind(t))}function ec(e){return e&&void 0!==e.video?Object.assign({},e,{video:function e(t){return g(t)?Object.keys(t).reduce(function(n,r){let i=g(t[r]),o=i?e(t[r]):t[r],s=i&&!Object.keys(o).length;return void 0===o||s?n:Object.assign(n,{[r]:o})},{}):t}(e.video)}):e}function el(e){if(!e.RTCPeerConnection)return;let t=e.RTCPeerConnection;e.RTCPeerConnection=function(e,n){if(e&&e.iceServers){let t=[];for(let n=0;n<e.iceServers.length;n++){let r=e.iceServers[n];void 0===r.urls&&r.url?(m("RTCIceServer.url","RTCIceServer.urls"),(r=JSON.parse(JSON.stringify(r))).urls=r.url,delete r.url,t.push(r)):t.push(e.iceServers[n])}e.iceServers=t}return new t(e,n)},e.RTCPeerConnection.prototype=t.prototype,"generateCertificate"in t&&Object.defineProperty(e.RTCPeerConnection,"generateCertificate",{get:()=>t.generateCertificate})}function ep(e){"object"==typeof e&&e.RTCTrackEvent&&"receiver"in e.RTCTrackEvent.prototype&&!("transceiver"in e.RTCTrackEvent.prototype)&&Object.defineProperty(e.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function ed(e){let t=e.RTCPeerConnection.prototype.createOffer;e.RTCPeerConnection.prototype.createOffer=function(e){if(e){void 0!==e.offerToReceiveAudio&&(e.offerToReceiveAudio=!!e.offerToReceiveAudio);let t=this.getTransceivers().find(e=>"audio"===e.receiver.track.kind);!1===e.offerToReceiveAudio&&t?"sendrecv"===t.direction?t.setDirection?t.setDirection("sendonly"):t.direction="sendonly":"recvonly"===t.direction&&(t.setDirection?t.setDirection("inactive"):t.direction="inactive"):!0!==e.offerToReceiveAudio||t||this.addTransceiver("audio",{direction:"recvonly"}),void 0!==e.offerToReceiveVideo&&(e.offerToReceiveVideo=!!e.offerToReceiveVideo);let n=this.getTransceivers().find(e=>"video"===e.receiver.track.kind);!1===e.offerToReceiveVideo&&n?"sendrecv"===n.direction?n.setDirection?n.setDirection("sendonly"):n.direction="sendonly":"recvonly"===n.direction&&(n.setDirection?n.setDirection("inactive"):n.direction="inactive"):!0!==e.offerToReceiveVideo||n||this.addTransceiver("video",{direction:"recvonly"})}return t.apply(this,arguments)}}function eh(e){"object"!=typeof e||e.AudioContext||(e.AudioContext=e.webkitAudioContext)}e(er,"shimLocalStreamsAPI",()=>ei),e(er,"shimRemoteStreamsAPI",()=>eo),e(er,"shimCallbacksAPI",()=>es),e(er,"shimGetUserMedia",()=>ea),e(er,"shimConstraints",()=>ec),e(er,"shimRTCIceServerUrls",()=>el),e(er,"shimTrackEventTransceiver",()=>ep),e(er,"shimCreateOfferLegacy",()=>ed),e(er,"shimAudioContext",()=>eh);var eu={};e(eu,"shimRTCIceCandidate",()=>eg),e(eu,"shimRTCIceCandidateRelayProtocol",()=>ey),e(eu,"shimMaxMessageSize",()=>e_),e(eu,"shimSendThrowTypeError",()=>eC),e(eu,"shimConnectionState",()=>eb),e(eu,"removeExtmapAllowMixed",()=>ev),e(eu,"shimAddIceCandidateNullOrEmpty",()=>ek),e(eu,"shimParameterlessSetLocalDescription",()=>eT);var ef={};let em={};function eg(e){if(!e.RTCIceCandidate||e.RTCIceCandidate&&"foundation"in e.RTCIceCandidate.prototype)return;let n=e.RTCIceCandidate;e.RTCIceCandidate=function(e){if("object"==typeof e&&e.candidate&&0===e.candidate.indexOf("a=")&&((e=JSON.parse(JSON.stringify(e))).candidate=e.candidate.substring(2)),e.candidate&&e.candidate.length){let r=new n(e),i=t(ef).parseCandidate(e.candidate);for(let e in i)e in r||Object.defineProperty(r,e,{value:i[e]});return r.toJSON=function(){return{candidate:r.candidate,sdpMid:r.sdpMid,sdpMLineIndex:r.sdpMLineIndex,usernameFragment:r.usernameFragment}},r}return new n(e)},e.RTCIceCandidate.prototype=n.prototype,d(e,"icecandidate",t=>(t.candidate&&Object.defineProperty(t,"candidate",{value:new e.RTCIceCandidate(t.candidate),writable:"false"}),t))}function ey(e){!e.RTCIceCandidate||e.RTCIceCandidate&&"relayProtocol"in e.RTCIceCandidate.prototype||d(e,"icecandidate",e=>{if(e.candidate){let n=t(ef).parseCandidate(e.candidate.candidate);"relay"===n.type&&(e.candidate.relayProtocol=({0:"tls",1:"tcp",2:"udp"})[n.priority>>24])}return e})}function e_(e,n){if(!e.RTCPeerConnection)return;"sctp"in e.RTCPeerConnection.prototype||Object.defineProperty(e.RTCPeerConnection.prototype,"sctp",{get(){return void 0===this._sctp?null:this._sctp}});let r=function(e){if(!e||!e.sdp)return!1;let n=t(ef).splitSections(e.sdp);return n.shift(),n.some(e=>{let n=t(ef).parseMLine(e);return n&&"application"===n.kind&&-1!==n.protocol.indexOf("SCTP")})},i=function(e){let t=e.sdp.match(/mozilla...THIS_IS_SDPARTA-(\d+)/);if(null===t||t.length<2)return -1;let n=parseInt(t[1],10);return n!=n?-1:n},o=function(e){let t=65536;return"firefox"===n.browser&&(t=n.version<57?-1===e?16384:2147483637:n.version<60?57===n.version?65535:65536:2147483637),t},s=function(e,r){let i=65536;"firefox"===n.browser&&57===n.version&&(i=65535);let o=t(ef).matchPrefix(e.sdp,"a=max-message-size:");return o.length>0?i=parseInt(o[0].substring(19),10):"firefox"===n.browser&&-1!==r&&(i=2147483637),i},a=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){if(this._sctp=null,"chrome"===n.browser&&n.version>=76){let{sdpSemantics:e}=this.getConfiguration();"plan-b"===e&&Object.defineProperty(this,"sctp",{get(){return void 0===this._sctp?null:this._sctp},enumerable:!0,configurable:!0})}if(r(arguments[0])){let e;let t=i(arguments[0]),n=o(t),r=s(arguments[0],t);e=0===n&&0===r?Number.POSITIVE_INFINITY:0===n||0===r?Math.max(n,r):Math.min(n,r);let a={};Object.defineProperty(a,"maxMessageSize",{get:()=>e}),this._sctp=a}return a.apply(this,arguments)}}function eC(e){if(!(e.RTCPeerConnection&&"createDataChannel"in e.RTCPeerConnection.prototype))return;function t(e,t){let n=e.send;e.send=function(){let r=arguments[0],i=r.length||r.size||r.byteLength;if("open"===e.readyState&&t.sctp&&i>t.sctp.maxMessageSize)throw TypeError("Message too large (can send a maximum of "+t.sctp.maxMessageSize+" bytes)");return n.apply(e,arguments)}}let n=e.RTCPeerConnection.prototype.createDataChannel;e.RTCPeerConnection.prototype.createDataChannel=function(){let e=n.apply(this,arguments);return t(e,this),e},d(e,"datachannel",e=>(t(e.channel,e.target),e))}function eb(e){if(!e.RTCPeerConnection||"connectionState"in e.RTCPeerConnection.prototype)return;let t=e.RTCPeerConnection.prototype;Object.defineProperty(t,"connectionState",{get(){return({completed:"connected",checking:"connecting"})[this.iceConnectionState]||this.iceConnectionState},enumerable:!0,configurable:!0}),Object.defineProperty(t,"onconnectionstatechange",{get(){return this._onconnectionstatechange||null},set(e){this._onconnectionstatechange&&(this.removeEventListener("connectionstatechange",this._onconnectionstatechange),delete this._onconnectionstatechange),e&&this.addEventListener("connectionstatechange",this._onconnectionstatechange=e)},enumerable:!0,configurable:!0}),["setLocalDescription","setRemoteDescription"].forEach(e=>{let n=t[e];t[e]=function(){return this._connectionstatechangepoly||(this._connectionstatechangepoly=e=>{let t=e.target;if(t._lastConnectionState!==t.connectionState){t._lastConnectionState=t.connectionState;let n=new Event("connectionstatechange",e);t.dispatchEvent(n)}return e},this.addEventListener("iceconnectionstatechange",this._connectionstatechangepoly)),n.apply(this,arguments)}})}function ev(e,t){if(!e.RTCPeerConnection||"chrome"===t.browser&&t.version>=71||"safari"===t.browser&&t.version>=605)return;let n=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(t){if(t&&t.sdp&&-1!==t.sdp.indexOf("\na=extmap-allow-mixed")){let n=t.sdp.split("\n").filter(e=>"a=extmap-allow-mixed"!==e.trim()).join("\n");e.RTCSessionDescription&&t instanceof e.RTCSessionDescription?arguments[0]=new e.RTCSessionDescription({type:t.type,sdp:n}):t.sdp=n}return n.apply(this,arguments)}}function ek(e,t){if(!(e.RTCPeerConnection&&e.RTCPeerConnection.prototype))return;let n=e.RTCPeerConnection.prototype.addIceCandidate;n&&0!==n.length&&(e.RTCPeerConnection.prototype.addIceCandidate=function(){return arguments[0]?("chrome"===t.browser&&t.version<78||"firefox"===t.browser&&t.version<68||"safari"===t.browser)&&arguments[0]&&""===arguments[0].candidate?Promise.resolve():n.apply(this,arguments):(arguments[1]&&arguments[1].apply(null),Promise.resolve())})}function eT(e,t){if(!(e.RTCPeerConnection&&e.RTCPeerConnection.prototype))return;let n=e.RTCPeerConnection.prototype.setLocalDescription;n&&0!==n.length&&(e.RTCPeerConnection.prototype.setLocalDescription=function(){let e=arguments[0]||{};if("object"!=typeof e||e.type&&e.sdp)return n.apply(this,arguments);if(!(e={type:e.type,sdp:e.sdp}).type)switch(this.signalingState){case"stable":case"have-local-offer":case"have-remote-pranswer":e.type="offer";break;default:e.type="answer"}return e.sdp||"offer"!==e.type&&"answer"!==e.type?n.apply(this,[e]):("offer"===e.type?this.createOffer:this.createAnswer).apply(this).then(e=>n.apply(this,[e]))})}em.generateIdentifier=function(){return Math.random().toString(36).substring(2,12)},em.localCName=em.generateIdentifier(),em.splitLines=function(e){return e.trim().split("\n").map(e=>e.trim())},em.splitSections=function(e){return e.split("\nm=").map((e,t)=>(t>0?"m="+e:e).trim()+"\r\n")},em.getDescription=function(e){let t=em.splitSections(e);return t&&t[0]},em.getMediaSections=function(e){let t=em.splitSections(e);return t.shift(),t},em.matchPrefix=function(e,t){return em.splitLines(e).filter(e=>0===e.indexOf(t))},em.parseCandidate=function(e){let t;let n={foundation:(t=0===e.indexOf("a=candidate:")?e.substring(12).split(" "):e.substring(10).split(" "))[0],component:{1:"rtp",2:"rtcp"}[t[1]]||t[1],protocol:t[2].toLowerCase(),priority:parseInt(t[3],10),ip:t[4],address:t[4],port:parseInt(t[5],10),type:t[7]};for(let e=8;e<t.length;e+=2)switch(t[e]){case"raddr":n.relatedAddress=t[e+1];break;case"rport":n.relatedPort=parseInt(t[e+1],10);break;case"tcptype":n.tcpType=t[e+1];break;case"ufrag":n.ufrag=t[e+1],n.usernameFragment=t[e+1];break;default:void 0===n[t[e]]&&(n[t[e]]=t[e+1])}return n},em.writeCandidate=function(e){let t=[];t.push(e.foundation);let n=e.component;"rtp"===n?t.push(1):"rtcp"===n?t.push(2):t.push(n),t.push(e.protocol.toUpperCase()),t.push(e.priority),t.push(e.address||e.ip),t.push(e.port);let r=e.type;return t.push("typ"),t.push(r),"host"!==r&&e.relatedAddress&&e.relatedPort&&(t.push("raddr"),t.push(e.relatedAddress),t.push("rport"),t.push(e.relatedPort)),e.tcpType&&"tcp"===e.protocol.toLowerCase()&&(t.push("tcptype"),t.push(e.tcpType)),(e.usernameFragment||e.ufrag)&&(t.push("ufrag"),t.push(e.usernameFragment||e.ufrag)),"candidate:"+t.join(" ")},em.parseIceOptions=function(e){return e.substring(14).split(" ")},em.parseRtpMap=function(e){let t=e.substring(9).split(" "),n={payloadType:parseInt(t.shift(),10)};return t=t[0].split("/"),n.name=t[0],n.clockRate=parseInt(t[1],10),n.channels=3===t.length?parseInt(t[2],10):1,n.numChannels=n.channels,n},em.writeRtpMap=function(e){let t=e.payloadType;void 0!==e.preferredPayloadType&&(t=e.preferredPayloadType);let n=e.channels||e.numChannels||1;return"a=rtpmap:"+t+" "+e.name+"/"+e.clockRate+(1!==n?"/"+n:"")+"\r\n"},em.parseExtmap=function(e){let t=e.substring(9).split(" ");return{id:parseInt(t[0],10),direction:t[0].indexOf("/")>0?t[0].split("/")[1]:"sendrecv",uri:t[1],attributes:t.slice(2).join(" ")}},em.writeExtmap=function(e){return"a=extmap:"+(e.id||e.preferredId)+(e.direction&&"sendrecv"!==e.direction?"/"+e.direction:"")+" "+e.uri+(e.attributes?" "+e.attributes:"")+"\r\n"},em.parseFmtp=function(e){let t;let n={},r=e.substring(e.indexOf(" ")+1).split(";");for(let e=0;e<r.length;e++)n[(t=r[e].trim().split("="))[0].trim()]=t[1];return n},em.writeFmtp=function(e){let t="",n=e.payloadType;if(void 0!==e.preferredPayloadType&&(n=e.preferredPayloadType),e.parameters&&Object.keys(e.parameters).length){let r=[];Object.keys(e.parameters).forEach(t=>{void 0!==e.parameters[t]?r.push(t+"="+e.parameters[t]):r.push(t)}),t+="a=fmtp:"+n+" "+r.join(";")+"\r\n"}return t},em.parseRtcpFb=function(e){let t=e.substring(e.indexOf(" ")+1).split(" ");return{type:t.shift(),parameter:t.join(" ")}},em.writeRtcpFb=function(e){let t="",n=e.payloadType;return void 0!==e.preferredPayloadType&&(n=e.preferredPayloadType),e.rtcpFeedback&&e.rtcpFeedback.length&&e.rtcpFeedback.forEach(e=>{t+="a=rtcp-fb:"+n+" "+e.type+(e.parameter&&e.parameter.length?" "+e.parameter:"")+"\r\n"}),t},em.parseSsrcMedia=function(e){let t=e.indexOf(" "),n={ssrc:parseInt(e.substring(7,t),10)},r=e.indexOf(":",t);return r>-1?(n.attribute=e.substring(t+1,r),n.value=e.substring(r+1)):n.attribute=e.substring(t+1),n},em.parseSsrcGroup=function(e){let t=e.substring(13).split(" ");return{semantics:t.shift(),ssrcs:t.map(e=>parseInt(e,10))}},em.getMid=function(e){let t=em.matchPrefix(e,"a=mid:")[0];if(t)return t.substring(6)},em.parseFingerprint=function(e){let t=e.substring(14).split(" ");return{algorithm:t[0].toLowerCase(),value:t[1].toUpperCase()}},em.getDtlsParameters=function(e,t){return{role:"auto",fingerprints:em.matchPrefix(e+t,"a=fingerprint:").map(em.parseFingerprint)}},em.writeDtlsParameters=function(e,t){let n="a=setup:"+t+"\r\n";return e.fingerprints.forEach(e=>{n+="a=fingerprint:"+e.algorithm+" "+e.value+"\r\n"}),n},em.parseCryptoLine=function(e){let t=e.substring(9).split(" ");return{tag:parseInt(t[0],10),cryptoSuite:t[1],keyParams:t[2],sessionParams:t.slice(3)}},em.writeCryptoLine=function(e){return"a=crypto:"+e.tag+" "+e.cryptoSuite+" "+("object"==typeof e.keyParams?em.writeCryptoKeyParams(e.keyParams):e.keyParams)+(e.sessionParams?" "+e.sessionParams.join(" "):"")+"\r\n"},em.parseCryptoKeyParams=function(e){if(0!==e.indexOf("inline:"))return null;let t=e.substring(7).split("|");return{keyMethod:"inline",keySalt:t[0],lifeTime:t[1],mkiValue:t[2]?t[2].split(":")[0]:void 0,mkiLength:t[2]?t[2].split(":")[1]:void 0}},em.writeCryptoKeyParams=function(e){return e.keyMethod+":"+e.keySalt+(e.lifeTime?"|"+e.lifeTime:"")+(e.mkiValue&&e.mkiLength?"|"+e.mkiValue+":"+e.mkiLength:"")},em.getCryptoParameters=function(e,t){return em.matchPrefix(e+t,"a=crypto:").map(em.parseCryptoLine)},em.getIceParameters=function(e,t){let n=em.matchPrefix(e+t,"a=ice-ufrag:")[0],r=em.matchPrefix(e+t,"a=ice-pwd:")[0];return n&&r?{usernameFragment:n.substring(12),password:r.substring(10)}:null},em.writeIceParameters=function(e){let t="a=ice-ufrag:"+e.usernameFragment+"\r\na=ice-pwd:"+e.password+"\r\n";return e.iceLite&&(t+="a=ice-lite\r\n"),t},em.parseRtpParameters=function(e){let t={codecs:[],headerExtensions:[],fecMechanisms:[],rtcp:[]},n=em.splitLines(e)[0].split(" ");t.profile=n[2];for(let r=3;r<n.length;r++){let i=n[r],o=em.matchPrefix(e,"a=rtpmap:"+i+" ")[0];if(o){let n=em.parseRtpMap(o),r=em.matchPrefix(e,"a=fmtp:"+i+" ");switch(n.parameters=r.length?em.parseFmtp(r[0]):{},n.rtcpFeedback=em.matchPrefix(e,"a=rtcp-fb:"+i+" ").map(em.parseRtcpFb),t.codecs.push(n),n.name.toUpperCase()){case"RED":case"ULPFEC":t.fecMechanisms.push(n.name.toUpperCase())}}}em.matchPrefix(e,"a=extmap:").forEach(e=>{t.headerExtensions.push(em.parseExtmap(e))});let r=em.matchPrefix(e,"a=rtcp-fb:* ").map(em.parseRtcpFb);return t.codecs.forEach(e=>{r.forEach(t=>{e.rtcpFeedback.find(e=>e.type===t.type&&e.parameter===t.parameter)||e.rtcpFeedback.push(t)})}),t},em.writeRtpDescription=function(e,t){let n="";n+="m="+e+" "+(t.codecs.length>0?"9":"0")+" "+(t.profile||"UDP/TLS/RTP/SAVPF")+" "+t.codecs.map(e=>void 0!==e.preferredPayloadType?e.preferredPayloadType:e.payloadType).join(" ")+"\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\n",t.codecs.forEach(e=>{n+=em.writeRtpMap(e)+em.writeFmtp(e)+em.writeRtcpFb(e)});let r=0;return t.codecs.forEach(e=>{e.maxptime>r&&(r=e.maxptime)}),r>0&&(n+="a=maxptime:"+r+"\r\n"),t.headerExtensions&&t.headerExtensions.forEach(e=>{n+=em.writeExtmap(e)}),n},em.parseRtpEncodingParameters=function(e){let t;let n=[],r=em.parseRtpParameters(e),i=-1!==r.fecMechanisms.indexOf("RED"),o=-1!==r.fecMechanisms.indexOf("ULPFEC"),s=em.matchPrefix(e,"a=ssrc:").map(e=>em.parseSsrcMedia(e)).filter(e=>"cname"===e.attribute),a=s.length>0&&s[0].ssrc,c=em.matchPrefix(e,"a=ssrc-group:FID").map(e=>e.substring(17).split(" ").map(e=>parseInt(e,10)));c.length>0&&c[0].length>1&&c[0][0]===a&&(t=c[0][1]),r.codecs.forEach(e=>{if("RTX"===e.name.toUpperCase()&&e.parameters.apt){let r={ssrc:a,codecPayloadType:parseInt(e.parameters.apt,10)};a&&t&&(r.rtx={ssrc:t}),n.push(r),i&&((r=JSON.parse(JSON.stringify(r))).fec={ssrc:a,mechanism:o?"red+ulpfec":"red"},n.push(r))}}),0===n.length&&a&&n.push({ssrc:a});let l=em.matchPrefix(e,"b=");return l.length&&(l=0===l[0].indexOf("b=TIAS:")?parseInt(l[0].substring(7),10):0===l[0].indexOf("b=AS:")?950*parseInt(l[0].substring(5),10)-16e3:void 0,n.forEach(e=>{e.maxBitrate=l})),n},em.parseRtcpParameters=function(e){let t={},n=em.matchPrefix(e,"a=ssrc:").map(e=>em.parseSsrcMedia(e)).filter(e=>"cname"===e.attribute)[0];n&&(t.cname=n.value,t.ssrc=n.ssrc);let r=em.matchPrefix(e,"a=rtcp-rsize");t.reducedSize=r.length>0,t.compound=0===r.length;let i=em.matchPrefix(e,"a=rtcp-mux");return t.mux=i.length>0,t},em.writeRtcpParameters=function(e){let t="";return e.reducedSize&&(t+="a=rtcp-rsize\r\n"),e.mux&&(t+="a=rtcp-mux\r\n"),void 0!==e.ssrc&&e.cname&&(t+="a=ssrc:"+e.ssrc+" cname:"+e.cname+"\r\n"),t},em.parseMsid=function(e){let t;let n=em.matchPrefix(e,"a=msid:");if(1===n.length)return{stream:(t=n[0].substring(7).split(" "))[0],track:t[1]};let r=em.matchPrefix(e,"a=ssrc:").map(e=>em.parseSsrcMedia(e)).filter(e=>"msid"===e.attribute);if(r.length>0)return{stream:(t=r[0].value.split(" "))[0],track:t[1]}},em.parseSctpDescription=function(e){let t;let n=em.parseMLine(e),r=em.matchPrefix(e,"a=max-message-size:");r.length>0&&(t=parseInt(r[0].substring(19),10)),isNaN(t)&&(t=65536);let i=em.matchPrefix(e,"a=sctp-port:");if(i.length>0)return{port:parseInt(i[0].substring(12),10),protocol:n.fmt,maxMessageSize:t};let o=em.matchPrefix(e,"a=sctpmap:");if(o.length>0){let e=o[0].substring(10).split(" ");return{port:parseInt(e[0],10),protocol:e[1],maxMessageSize:t}}},em.writeSctpDescription=function(e,t){let n=[];return n="DTLS/SCTP"!==e.protocol?["m="+e.kind+" 9 "+e.protocol+" "+t.protocol+"\r\n","c=IN IP4 0.0.0.0\r\n","a=sctp-port:"+t.port+"\r\n"]:["m="+e.kind+" 9 "+e.protocol+" "+t.port+"\r\n","c=IN IP4 0.0.0.0\r\n","a=sctpmap:"+t.port+" "+t.protocol+" 65535\r\n"],void 0!==t.maxMessageSize&&n.push("a=max-message-size:"+t.maxMessageSize+"\r\n"),n.join("")},em.generateSessionId=function(){return Math.random().toString().substr(2,22)},em.writeSessionBoilerplate=function(e,t,n){return"v=0\r\no="+(n||"thisisadapterortc")+" "+(e||em.generateSessionId())+" "+(void 0!==t?t:2)+" IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n"},em.getDirection=function(e,t){let n=em.splitLines(e);for(let e=0;e<n.length;e++)switch(n[e]){case"a=sendrecv":case"a=sendonly":case"a=recvonly":case"a=inactive":return n[e].substring(2)}return t?em.getDirection(t):"sendrecv"},em.getKind=function(e){return em.splitLines(e)[0].split(" ")[0].substring(2)},em.isRejected=function(e){return"0"===e.split(" ",2)[1]},em.parseMLine=function(e){let t=em.splitLines(e)[0].substring(2).split(" ");return{kind:t[0],port:parseInt(t[1],10),protocol:t[2],fmt:t.slice(3).join(" ")}},em.parseOLine=function(e){let t=em.matchPrefix(e,"o=")[0].substring(2).split(" ");return{username:t[0],sessionId:t[1],sessionVersion:parseInt(t[2],10),netType:t[3],addressType:t[4],address:t[5]}},em.isValidSDP=function(e){if("string"!=typeof e||0===e.length)return!1;let t=em.splitLines(e);for(let e=0;e<t.length;e++)if(t[e].length<2||"="!==t[e].charAt(1))return!1;return!0},ef=em;let eS=function({window:e}={},t={shimChrome:!0,shimFirefox:!0,shimSafari:!0}){let n=function(e){let t={browser:null,version:null};if(void 0===e||!e.navigator||!e.navigator.userAgent)return t.browser="Not a browser.",t;let{navigator:n}=e;if(n.userAgentData&&n.userAgentData.brands){let e=n.userAgentData.brands.find(e=>"Chromium"===e.brand);if(e)return{browser:"chrome",version:parseInt(e.version,10)}}return n.mozGetUserMedia?(t.browser="firefox",t.version=p(n.userAgent,/Firefox\/(\d+)\./,1)):n.webkitGetUserMedia||!1===e.isSecureContext&&e.webkitRTCPeerConnection?(t.browser="chrome",t.version=p(n.userAgent,/Chrom(e|ium)\/(\d+)\./,2)):e.RTCPeerConnection&&n.userAgent.match(/AppleWebKit\/(\d+)\./)?(t.browser="safari",t.version=p(n.userAgent,/AppleWebKit\/(\d+)\./,1),t.supportsUnifiedPlan=e.RTCRtpTransceiver&&"currentDirection"in e.RTCRtpTransceiver.prototype):t.browser="Not a supported browser.",t}(e),r={browserDetails:n,commonShim:eu,extractVersion:p,disableLog:h,disableWarnings:u,sdp:ef};switch(n.browser){case"chrome":if(!j||!j.shimPeerConnection||!t.shimChrome){f("Chrome shim is not included in this adapter release.");break}if(null===n.version){f("Chrome shim can not determine version, not shimming.");break}f("adapter.js shimming chrome."),r.browserShim=j,ek(e,n),eT(e,n),j.shimGetUserMedia(e,n),j.shimMediaStream(e,n),j.shimPeerConnection(e,n),j.shimOnTrack(e,n),j.shimAddTrackRemoveTrack(e,n),j.shimGetSendersWithDtmf(e,n),j.shimSenderReceiverGetStats(e,n),j.fixNegotiationNeeded(e,n),eg(e,n),ey(e,n),eb(e,n),e_(e,n),eC(e,n),ev(e,n);break;case"firefox":if(!V||!V.shimPeerConnection||!t.shimFirefox){f("Firefox shim is not included in this adapter release.");break}f("adapter.js shimming firefox."),r.browserShim=V,ek(e,n),eT(e,n),V.shimGetUserMedia(e,n),V.shimPeerConnection(e,n),V.shimOnTrack(e,n),V.shimRemoveStream(e,n),V.shimSenderGetStats(e,n),V.shimReceiverGetStats(e,n),V.shimRTCDataChannel(e,n),V.shimAddTransceiver(e,n),V.shimGetParameters(e,n),V.shimCreateOffer(e,n),V.shimCreateAnswer(e,n),eg(e,n),eb(e,n),e_(e,n),eC(e,n);break;case"safari":if(!er||!t.shimSafari){f("Safari shim is not included in this adapter release.");break}f("adapter.js shimming safari."),r.browserShim=er,ek(e,n),eT(e,n),er.shimRTCIceServerUrls(e,n),er.shimCreateOfferLegacy(e,n),er.shimCallbacksAPI(e,n),er.shimLocalStreamsAPI(e,n),er.shimRemoteStreamsAPI(e,n),er.shimTrackEventTransceiver(e,n),er.shimGetUserMedia(e,n),er.shimAudioContext(e,n),eg(e,n),ey(e,n),e_(e,n),eC(e,n),ev(e,n);break;default:f("Unsupported browser!")}return r}({window:"undefined"==typeof window?void 0:window}),eR=eS.default||eS,eP=new class{isWebRTCSupported(){return"undefined"!=typeof RTCPeerConnection}isBrowserSupported(){let e=this.getBrowser(),t=this.getVersion();return!!this.supportedBrowsers.includes(e)&&("chrome"===e?t>=this.minChromeVersion:"firefox"===e?t>=this.minFirefoxVersion:"safari"===e&&!this.isIOS&&t>=this.minSafariVersion)}getBrowser(){return eR.browserDetails.browser}getVersion(){return eR.browserDetails.version||0}isUnifiedPlanSupported(){let e;let t=this.getBrowser(),n=eR.browserDetails.version||0;if("chrome"===t&&n<this.minChromeVersion)return!1;if("firefox"===t&&n>=this.minFirefoxVersion)return!0;if(!window.RTCRtpTransceiver||!("currentDirection"in RTCRtpTransceiver.prototype))return!1;let r=!1;try{(e=new RTCPeerConnection).addTransceiver("audio"),r=!0}catch(e){}finally{e&&e.close()}return r}toString(){return`Supports:
+    browser:${this.getBrowser()}
+    version:${this.getVersion()}
+    isIOS:${this.isIOS}
+    isWebRTCSupported:${this.isWebRTCSupported()}
+    isBrowserSupported:${this.isBrowserSupported()}
+    isUnifiedPlanSupported:${this.isUnifiedPlanSupported()}`}constructor(){this.isIOS="undefined"!=typeof navigator&&["iPad","iPhone","iPod"].includes(navigator.platform),this.supportedBrowsers=["firefox","chrome","safari"],this.minFirefoxVersion=59,this.minChromeVersion=72,this.minSafariVersion=605}},ew=e=>!e||/^[A-Za-z0-9]+(?:[ _-][A-Za-z0-9]+)*$/.test(e),eE=()=>Math.random().toString(36).slice(2),eD={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],sdpSemantics:"unified-plan"},ex=new class extends n{noop(){}blobToArrayBuffer(e,t){let n=new FileReader;return n.onload=function(e){e.target&&t(e.target.result)},n.readAsArrayBuffer(e),n}binaryStringToArrayBuffer(e){let t=new Uint8Array(e.length);for(let n=0;n<e.length;n++)t[n]=255&e.charCodeAt(n);return t.buffer}isSecure(){return"https:"===location.protocol}constructor(...e){super(...e),this.CLOUD_HOST="0.peerjs.com",this.CLOUD_PORT=443,this.chunkedBrowsers={Chrome:1,chrome:1},this.defaultConfig=eD,this.browser=eP.getBrowser(),this.browserVersion=eP.getVersion(),this.pack=o,this.unpack=i,this.supports=function(){let e;let t={browser:eP.isBrowserSupported(),webRTC:eP.isWebRTCSupported(),audioVideo:!1,data:!1,binaryBlob:!1,reliable:!1};if(!t.webRTC)return t;try{let n;e=new RTCPeerConnection(eD),t.audioVideo=!0;try{n=e.createDataChannel("_PEERJSTEST",{ordered:!0}),t.data=!0,t.reliable=!!n.ordered;try{n.binaryType="blob",t.binaryBlob=!eP.isIOS}catch(e){}}catch(e){}finally{n&&n.close()}}catch(e){}finally{e&&e.close()}return t}(),this.validateId=ew,this.randomToken=eE}};(_=P||(P={}))[_.Disabled=0]="Disabled",_[_.Errors=1]="Errors",_[_.Warnings=2]="Warnings",_[_.All=3]="All";var eI=new class{get logLevel(){return this._logLevel}set logLevel(e){this._logLevel=e}log(...e){this._logLevel>=3&&this._print(3,...e)}warn(...e){this._logLevel>=2&&this._print(2,...e)}error(...e){this._logLevel>=1&&this._print(1,...e)}setLogFunction(e){this._print=e}_print(e,...t){let n=["PeerJS: ",...t];for(let e in n)n[e]instanceof Error&&(n[e]="("+n[e].name+") "+n[e].message);e>=3?console.log(...n):e>=2?console.warn("WARNING",...n):e>=1&&console.error("ERROR",...n)}constructor(){this._logLevel=0}},eM={},eO=Object.prototype.hasOwnProperty,ej="~";function eL(){}function eA(e,t,n){this.fn=e,this.context=t,this.once=n||!1}function eB(e,t,n,r,i){if("function"!=typeof n)throw TypeError("The listener must be a function");var o=new eA(n,r||e,i),s=ej?ej+t:t;return e._events[s]?e._events[s].fn?e._events[s]=[e._events[s],o]:e._events[s].push(o):(e._events[s]=o,e._eventsCount++),e}function eF(e,t){0==--e._eventsCount?e._events=new eL:delete e._events[t]}function eU(){this._events=new eL,this._eventsCount=0}Object.create&&(eL.prototype=Object.create(null),new eL().__proto__||(ej=!1)),eU.prototype.eventNames=function(){var e,t,n=[];if(0===this._eventsCount)return n;for(t in e=this._events)eO.call(e,t)&&n.push(ej?t.slice(1):t);return Object.getOwnPropertySymbols?n.concat(Object.getOwnPropertySymbols(e)):n},eU.prototype.listeners=function(e){var t=ej?ej+e:e,n=this._events[t];if(!n)return[];if(n.fn)return[n.fn];for(var r=0,i=n.length,o=Array(i);r<i;r++)o[r]=n[r].fn;return o},eU.prototype.listenerCount=function(e){var t=ej?ej+e:e,n=this._events[t];return n?n.fn?1:n.length:0},eU.prototype.emit=function(e,t,n,r,i,o){var s=ej?ej+e:e;if(!this._events[s])return!1;var a,c,l=this._events[s],p=arguments.length;if(l.fn){switch(l.once&&this.removeListener(e,l.fn,void 0,!0),p){case 1:return l.fn.call(l.context),!0;case 2:return l.fn.call(l.context,t),!0;case 3:return l.fn.call(l.context,t,n),!0;case 4:return l.fn.call(l.context,t,n,r),!0;case 5:return l.fn.call(l.context,t,n,r,i),!0;case 6:return l.fn.call(l.context,t,n,r,i,o),!0}for(c=1,a=Array(p-1);c<p;c++)a[c-1]=arguments[c];l.fn.apply(l.context,a)}else{var d,h=l.length;for(c=0;c<h;c++)switch(l[c].once&&this.removeListener(e,l[c].fn,void 0,!0),p){case 1:l[c].fn.call(l[c].context);break;case 2:l[c].fn.call(l[c].context,t);break;case 3:l[c].fn.call(l[c].context,t,n);break;case 4:l[c].fn.call(l[c].context,t,n,r);break;default:if(!a)for(d=1,a=Array(p-1);d<p;d++)a[d-1]=arguments[d];l[c].fn.apply(l[c].context,a)}}return!0},eU.prototype.on=function(e,t,n){return eB(this,e,t,n,!1)},eU.prototype.once=function(e,t,n){return eB(this,e,t,n,!0)},eU.prototype.removeListener=function(e,t,n,r){var i=ej?ej+e:e;if(!this._events[i])return this;if(!t)return eF(this,i),this;var o=this._events[i];if(o.fn)o.fn!==t||r&&!o.once||n&&o.context!==n||eF(this,i);else{for(var s=0,a=[],c=o.length;s<c;s++)(o[s].fn!==t||r&&!o[s].once||n&&o[s].context!==n)&&a.push(o[s]);a.length?this._events[i]=1===a.length?a[0]:a:eF(this,i)}return this},eU.prototype.removeAllListeners=function(e){var t;return e?(t=ej?ej+e:e,this._events[t]&&eF(this,t)):(this._events=new eL,this._eventsCount=0),this},eU.prototype.off=eU.prototype.removeListener,eU.prototype.addListener=eU.prototype.on,eU.prefixed=ej,eU.EventEmitter=eU,eM=eU,(C=w||(w={})).Data="data",C.Media="media",(b=E||(E={})).BrowserIncompatible="browser-incompatible",b.Disconnected="disconnected",b.InvalidID="invalid-id",b.InvalidKey="invalid-key",b.Network="network",b.PeerUnavailable="peer-unavailable",b.SslUnavailable="ssl-unavailable",b.ServerError="server-error",b.SocketError="socket-error",b.SocketClosed="socket-closed",b.UnavailableID="unavailable-id",b.WebRTC="webrtc",(v=D||(D={})).NegotiationFailed="negotiation-failed",v.ConnectionClosed="connection-closed",(k=x||(x={})).NotOpenYet="not-open-yet",k.MessageToBig="message-too-big",(T=I||(I={})).Binary="binary",T.BinaryUTF8="binary-utf8",T.JSON="json",T.None="raw",(S=M||(M={})).Message="message",S.Disconnected="disconnected",S.Error="error",S.Close="close",(R=O||(O={})).Heartbeat="HEARTBEAT",R.Candidate="CANDIDATE",R.Offer="OFFER",R.Answer="ANSWER",R.Open="OPEN",R.Error="ERROR",R.IdTaken="ID-TAKEN",R.InvalidKey="INVALID-KEY",R.Leave="LEAVE",R.Expire="EXPIRE";var ez={};ez=JSON.parse('{"name":"peerjs","version":"1.5.4","keywords":["peerjs","webrtc","p2p","rtc"],"description":"PeerJS client","homepage":"https://peerjs.com","bugs":{"url":"https://github.com/peers/peerjs/issues"},"repository":{"type":"git","url":"https://github.com/peers/peerjs"},"license":"MIT","contributors":["Michelle Bu <michelle@michellebu.com>","afrokick <devbyru@gmail.com>","ericz <really.ez@gmail.com>","Jairo <kidandcat@gmail.com>","Jonas Gloning <34194370+jonasgloning@users.noreply.github.com>","Jairo Caro-Accino Viciana <jairo@galax.be>","Carlos Caballero <carlos.caballero.gonzalez@gmail.com>","hc <hheennrryy@gmail.com>","Muhammad Asif <capripio@gmail.com>","PrashoonB <prashoonbhattacharjee@gmail.com>","Harsh Bardhan Mishra <47351025+HarshCasper@users.noreply.github.com>","akotynski <aleksanderkotbury@gmail.com>","lmb <i@lmb.io>","Jairooo <jairocaro@msn.com>","Moritz Stückler <moritz.stueckler@gmail.com>","Simon <crydotsnakegithub@gmail.com>","Denis Lukov <denismassters@gmail.com>","Philipp Hancke <fippo@andyet.net>","Hans Oksendahl <hansoksendahl@gmail.com>","Jess <jessachandler@gmail.com>","khankuan <khankuan@gmail.com>","DUODVK <kurmanov.work@gmail.com>","XiZhao <kwang1imsa@gmail.com>","Matthias Lohr <matthias@lohr.me>","=frank tree <=frnktrb@googlemail.com>","Andre Eckardt <aeckardt@outlook.com>","Chris Cowan <agentme49@gmail.com>","Alex Chuev <alex@chuev.com>","alxnull <alxnull@e.mail.de>","Yemel Jardi <angel.jardi@gmail.com>","Ben Parnell <benjaminparnell.94@gmail.com>","Benny Lichtner <bennlich@gmail.com>","fresheneesz <bitetrudpublic@gmail.com>","bob.barstead@exaptive.com <bob.barstead@exaptive.com>","chandika <chandika@gmail.com>","emersion <contact@emersion.fr>","Christopher Van <cvan@users.noreply.github.com>","eddieherm <edhermoso@gmail.com>","Eduardo Pinho <enet4mikeenet@gmail.com>","Evandro Zanatta <ezanatta@tray.net.br>","Gardner Bickford <gardner@users.noreply.github.com>","Gian Luca <gianluca.cecchi@cynny.com>","PatrickJS <github@gdi2290.com>","jonnyf <github@jonathanfoss.co.uk>","Hizkia Felix <hizkifw@gmail.com>","Hristo Oskov <hristo.oskov@gmail.com>","Isaac Madwed <i.madwed@gmail.com>","Ilya Konanykhin <ilya.konanykhin@gmail.com>","jasonbarry <jasbarry@me.com>","Jonathan Burke <jonathan.burke.1311@googlemail.com>","Josh Hamit <josh.hamit@gmail.com>","Jordan Austin <jrax86@gmail.com>","Joel Wetzell <jwetzell@yahoo.com>","xizhao <kevin.wang@cloudera.com>","Alberto Torres <kungfoobar@gmail.com>","Jonathan Mayol <mayoljonathan@gmail.com>","Jefferson Felix <me@jsfelix.dev>","Rolf Erik Lekang <me@rolflekang.com>","Kevin Mai-Husan Chia <mhchia@users.noreply.github.com>","Pepijn de Vos <pepijndevos@gmail.com>","JooYoung <qkdlql@naver.com>","Tobias Speicher <rootcommander@gmail.com>","Steve Blaurock <sblaurock@gmail.com>","Kyrylo Shegeda <shegeda@ualberta.ca>","Diwank Singh Tomer <singh@diwank.name>","Sören Balko <Soeren.Balko@gmail.com>","Arpit Solanki <solankiarpit1997@gmail.com>","Yuki Ito <yuki@gnnk.net>","Artur Zayats <zag2art@gmail.com>"],"funding":{"type":"opencollective","url":"https://opencollective.com/peer"},"collective":{"type":"opencollective","url":"https://opencollective.com/peer"},"files":["dist/*"],"sideEffects":["lib/global.ts","lib/supports.ts"],"main":"dist/bundler.cjs","module":"dist/bundler.mjs","browser-minified":"dist/peerjs.min.js","browser-unminified":"dist/peerjs.js","browser-minified-msgpack":"dist/serializer.msgpack.mjs","types":"dist/types.d.ts","engines":{"node":">= 14"},"targets":{"types":{"source":"lib/exports.ts"},"main":{"source":"lib/exports.ts","sourceMap":{"inlineSources":true}},"module":{"source":"lib/exports.ts","includeNodeModules":["eventemitter3"],"sourceMap":{"inlineSources":true}},"browser-minified":{"context":"browser","outputFormat":"global","optimize":true,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 80, safari >= 15"},"source":"lib/global.ts"},"browser-unminified":{"context":"browser","outputFormat":"global","optimize":false,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 80, safari >= 15"},"source":"lib/global.ts"},"browser-minified-msgpack":{"context":"browser","outputFormat":"esmodule","isLibrary":true,"optimize":true,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 102, safari >= 15"},"source":"lib/dataconnection/StreamConnection/MsgPack.ts"}},"scripts":{"contributors":"git-authors-cli --print=false && prettier --write package.json && git add package.json package-lock.json && git commit -m \\"chore(contributors): update and sort contributors list\\"","check":"tsc --noEmit && tsc -p e2e/tsconfig.json --noEmit","watch":"parcel watch","build":"rm -rf dist && parcel build","prepublishOnly":"npm run build","test":"jest","test:watch":"jest --watch","coverage":"jest --coverage --collectCoverageFrom=\\"./lib/**\\"","format":"prettier --write .","format:check":"prettier --check .","semantic-release":"semantic-release","e2e":"wdio run e2e/wdio.local.conf.ts","e2e:bstack":"wdio run e2e/wdio.bstack.conf.ts"},"devDependencies":{"@parcel/config-default":"^2.9.3","@parcel/packager-ts":"^2.9.3","@parcel/transformer-typescript-tsc":"^2.9.3","@parcel/transformer-typescript-types":"^2.9.3","@semantic-release/changelog":"^6.0.1","@semantic-release/git":"^10.0.1","@swc/core":"^1.3.27","@swc/jest":"^0.2.24","@types/jasmine":"^4.3.4","@wdio/browserstack-service":"^8.11.2","@wdio/cli":"^8.11.2","@wdio/globals":"^8.11.2","@wdio/jasmine-framework":"^8.11.2","@wdio/local-runner":"^8.11.2","@wdio/spec-reporter":"^8.11.2","@wdio/types":"^8.10.4","http-server":"^14.1.1","jest":"^29.3.1","jest-environment-jsdom":"^29.3.1","mock-socket":"^9.0.0","parcel":"^2.9.3","prettier":"^3.0.0","semantic-release":"^21.0.0","ts-node":"^10.9.1","typescript":"^5.0.0","wdio-geckodriver-service":"^5.0.1"},"dependencies":{"@msgpack/msgpack":"^2.8.0","eventemitter3":"^4.0.7","peerjs-js-binarypack":"^2.1.0","webrtc-adapter":"^9.0.0"},"alias":{"process":false,"buffer":false}}');class eN extends eM.EventEmitter{start(e,t){this._id=e;let n=`${this._baseUrl}&id=${e}&token=${t}`;!this._socket&&this._disconnected&&(this._socket=new WebSocket(n+"&version="+ez.version),this._disconnected=!1,this._socket.onmessage=e=>{let t;try{t=JSON.parse(e.data),eI.log("Server message received:",t)}catch(t){eI.log("Invalid server message",e.data);return}this.emit(M.Message,t)},this._socket.onclose=e=>{this._disconnected||(eI.log("Socket closed.",e),this._cleanup(),this._disconnected=!0,this.emit(M.Disconnected))},this._socket.onopen=()=>{this._disconnected||(this._sendQueuedMessages(),eI.log("Socket open"),this._scheduleHeartbeat())})}_scheduleHeartbeat(){this._wsPingTimer=setTimeout(()=>{this._sendHeartbeat()},this.pingInterval)}_sendHeartbeat(){if(!this._wsOpen()){eI.log("Cannot send heartbeat, because socket closed");return}let e=JSON.stringify({type:O.Heartbeat});this._socket.send(e),this._scheduleHeartbeat()}_wsOpen(){return!!this._socket&&1===this._socket.readyState}_sendQueuedMessages(){let e=[...this._messagesQueue];for(let t of(this._messagesQueue=[],e))this.send(t)}send(e){if(this._disconnected)return;if(!this._id){this._messagesQueue.push(e);return}if(!e.type){this.emit(M.Error,"Invalid message");return}if(!this._wsOpen())return;let t=JSON.stringify(e);this._socket.send(t)}close(){this._disconnected||(this._cleanup(),this._disconnected=!0)}_cleanup(){this._socket&&(this._socket.onopen=this._socket.onmessage=this._socket.onclose=null,this._socket.close(),this._socket=void 0),clearTimeout(this._wsPingTimer)}constructor(e,t,n,r,i,o=5e3){super(),this.pingInterval=o,this._disconnected=!0,this._messagesQueue=[],this._baseUrl=(e?"wss://":"ws://")+t+":"+n+r+"peerjs?key="+i}}class e${startConnection(e){let t=this._startPeerConnection();if(this.connection.peerConnection=t,this.connection.type===w.Media&&e._stream&&this._addTracksToConnection(e._stream,t),e.originator){let n=this.connection,r={ordered:!!e.reliable},i=t.createDataChannel(n.label,r);n._initializeDataChannel(i),this._makeOffer()}else this.handleSDP("OFFER",e.sdp)}_startPeerConnection(){eI.log("Creating RTCPeerConnection.");let e=new RTCPeerConnection(this.connection.provider.options.config);return this._setupListeners(e),e}_setupListeners(e){let t=this.connection.peer,n=this.connection.connectionId,r=this.connection.type,i=this.connection.provider;eI.log("Listening for ICE candidates."),e.onicecandidate=e=>{e.candidate&&e.candidate.candidate&&(eI.log(`Received ICE candidates for ${t}:`,e.candidate),i.socket.send({type:O.Candidate,payload:{candidate:e.candidate,type:r,connectionId:n},dst:t}))},e.oniceconnectionstatechange=()=>{switch(e.iceConnectionState){case"failed":eI.log("iceConnectionState is failed, closing connections to "+t),this.connection.emitError(D.NegotiationFailed,"Negotiation of connection to "+t+" failed."),this.connection.close();break;case"closed":eI.log("iceConnectionState is closed, closing connections to "+t),this.connection.emitError(D.ConnectionClosed,"Connection to "+t+" closed."),this.connection.close();break;case"disconnected":eI.log("iceConnectionState changed to disconnected on the connection with "+t);break;case"completed":e.onicecandidate=()=>{}}this.connection.emit("iceStateChanged",e.iceConnectionState)},eI.log("Listening for data channel"),e.ondatachannel=e=>{eI.log("Received data channel");let r=e.channel;i.getConnection(t,n)._initializeDataChannel(r)},eI.log("Listening for remote stream"),e.ontrack=e=>{eI.log("Received remote stream");let r=e.streams[0],o=i.getConnection(t,n);o.type===w.Media&&this._addStreamToMediaConnection(r,o)}}cleanup(){eI.log("Cleaning up PeerConnection to "+this.connection.peer);let e=this.connection.peerConnection;if(!e)return;this.connection.peerConnection=null,e.onicecandidate=e.oniceconnectionstatechange=e.ondatachannel=e.ontrack=()=>{};let t="closed"!==e.signalingState,n=!1,r=this.connection.dataChannel;r&&(n=!!r.readyState&&"closed"!==r.readyState),(t||n)&&e.close()}async _makeOffer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createOffer(this.connection.options.constraints);eI.log("Created offer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),eI.log("Set localDescription:",n,`for:${this.connection.peer}`);let r={sdp:n,type:this.connection.type,connectionId:this.connection.connectionId,metadata:this.connection.metadata};if(this.connection.type===w.Data){let e=this.connection;r={...r,label:e.label,reliable:e.reliable,serialization:e.serialization}}t.socket.send({type:O.Offer,payload:r,dst:this.connection.peer})}catch(e){"OperationError: Failed to set local offer sdp: Called in wrong state: kHaveRemoteOffer"!=e&&(t.emitError(E.WebRTC,e),eI.log("Failed to setLocalDescription, ",e))}}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to createOffer, ",e)}}async _makeAnswer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createAnswer();eI.log("Created answer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),eI.log("Set localDescription:",n,`for:${this.connection.peer}`),t.socket.send({type:O.Answer,payload:{sdp:n,type:this.connection.type,connectionId:this.connection.connectionId},dst:this.connection.peer})}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to setLocalDescription, ",e)}}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to create answer, ",e)}}async handleSDP(e,t){t=new RTCSessionDescription(t);let n=this.connection.peerConnection,r=this.connection.provider;eI.log("Setting remote description",t);try{await n.setRemoteDescription(t),eI.log(`Set remoteDescription:${e} for:${this.connection.peer}`),"OFFER"===e&&await this._makeAnswer()}catch(e){r.emitError(E.WebRTC,e),eI.log("Failed to setRemoteDescription, ",e)}}async handleCandidate(e){eI.log("handleCandidate:",e);try{await this.connection.peerConnection.addIceCandidate(e),eI.log(`Added ICE candidate for:${this.connection.peer}`)}catch(e){this.connection.provider.emitError(E.WebRTC,e),eI.log("Failed to handleCandidate, ",e)}}_addTracksToConnection(e,t){if(eI.log(`add tracks from stream ${e.id} to peer connection`),!t.addTrack)return eI.error("Your browser does't support RTCPeerConnection#addTrack. Ignored.");e.getTracks().forEach(n=>{t.addTrack(n,e)})}_addStreamToMediaConnection(e,t){eI.log(`add stream ${e.id} to media connection ${t.connectionId}`),t.addStream(e)}constructor(e){this.connection=e}}class eJ extends eM.EventEmitter{emitError(e,t){eI.error("Error:",t),this.emit("error",new eV(`${e}`,t))}}class eV extends Error{constructor(e,t){"string"==typeof t?super(t):(super(),Object.assign(this,t)),this.type=e}}class eG extends eJ{get open(){return this._open}constructor(e,t,n){super(),this.peer=e,this.provider=t,this.options=n,this._open=!1,this.metadata=n.metadata}}class eW extends eG{get type(){return w.Media}get localStream(){return this._localStream}get remoteStream(){return this._remoteStream}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{eI.log(`DC#${this.connectionId} dc connection success`),this.emit("willCloseOnRemote")},this.dataChannel.onclose=()=>{eI.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}addStream(e){eI.log("Receiving stream",e),this._remoteStream=e,super.emit("stream",e)}handleMessage(e){let t=e.type,n=e.payload;switch(e.type){case O.Answer:this._negotiator.handleSDP(t,n.sdp),this._open=!0;break;case O.Candidate:this._negotiator.handleCandidate(n.candidate);break;default:eI.warn(`Unrecognized message type:${t} from peer:${this.peer}`)}}answer(e,t={}){if(this._localStream){eI.warn("Local stream already exists on this MediaConnection. Are you answering a call twice?");return}for(let n of(this._localStream=e,t&&t.sdpTransform&&(this.options.sdpTransform=t.sdpTransform),this._negotiator.startConnection({...this.options._payload,_stream:e}),this.provider._getMessages(this.connectionId)))this.handleMessage(n);this._open=!0}close(){this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this._localStream=null,this._remoteStream=null,this.provider&&(this.provider._removeConnection(this),this.provider=null),this.options&&this.options._stream&&(this.options._stream=null),this.open&&(this._open=!1,super.emit("close"))}constructor(e,t,n){super(e,t,n),this._localStream=this.options._stream,this.connectionId=this.options.connectionId||eW.ID_PREFIX+ex.randomToken(),this._negotiator=new e$(this),this._localStream&&this._negotiator.startConnection({_stream:this._localStream,originator:!0})}}eW.ID_PREFIX="mc_";class eH{_buildRequest(e){let t=this._options.secure?"https":"http",{host:n,port:r,path:i,key:o}=this._options,s=new URL(`${t}://${n}:${r}${i}${o}/${e}`);return s.searchParams.set("ts",`${Date.now()}${Math.random()}`),s.searchParams.set("version",ez.version),fetch(s.href,{referrerPolicy:this._options.referrerPolicy})}async retrieveId(){try{let e=await this._buildRequest("id");if(200!==e.status)throw Error(`Error. Status:${e.status}`);return e.text()}catch(t){eI.error("Error retrieving ID",t);let e="";throw"/"===this._options.path&&this._options.host!==ex.CLOUD_HOST&&(e=" If you passed in a `path` to your self-hosted PeerServer, you'll also need to pass in that same path when creating a new Peer."),Error("Could not get an ID from the server."+e)}}async listAllPeers(){try{let e=await this._buildRequest("peers");if(200!==e.status){if(401===e.status){let e="";throw e=this._options.host===ex.CLOUD_HOST?"It looks like you're using the cloud server. You can email team@peerjs.com to enable peer listing for your API key.":"You need to enable `allow_discovery` on your self-hosted PeerServer to use this feature.",Error("It doesn't look like you have permission to list peers IDs. "+e)}throw Error(`Error. Status:${e.status}`)}return e.json()}catch(e){throw eI.error("Error retrieving list peers",e),Error("Could not get list peers from the server."+e)}}constructor(e){this._options=e}}class eY extends eG{get type(){return w.Data}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{eI.log(`DC#${this.connectionId} dc connection success`),this._open=!0,this.emit("open")},this.dataChannel.onmessage=e=>{eI.log(`DC#${this.connectionId} dc onmessage:`,e.data)},this.dataChannel.onclose=()=>{eI.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this.provider&&(this.provider._removeConnection(this),this.provider=null),this.dataChannel&&(this.dataChannel.onopen=null,this.dataChannel.onmessage=null,this.dataChannel.onclose=null,this.dataChannel=null),this.open&&(this._open=!1,super.emit("close"))}send(e,t=!1){if(!this.open){this.emitError(x.NotOpenYet,"Connection is not open. You should listen for the `open` event before sending messages.");return}return this._send(e,t)}async handleMessage(e){let t=e.payload;switch(e.type){case O.Answer:await this._negotiator.handleSDP(e.type,t.sdp);break;case O.Candidate:await this._negotiator.handleCandidate(t.candidate);break;default:eI.warn("Unrecognized message type:",e.type,"from peer:",this.peer)}}constructor(e,t,n){super(e,t,n),this.connectionId=this.options.connectionId||eY.ID_PREFIX+eE(),this.label=this.options.label||this.connectionId,this.reliable=!!this.options.reliable,this._negotiator=new e$(this),this._negotiator.startConnection(this.options._payload||{originator:!0,reliable:this.reliable})}}eY.ID_PREFIX="dc_",eY.MAX_BUFFERED_AMOUNT=8388608;class eK extends eY{get bufferSize(){return this._bufferSize}_initializeDataChannel(e){super._initializeDataChannel(e),this.dataChannel.binaryType="arraybuffer",this.dataChannel.addEventListener("message",e=>this._handleDataMessage(e))}_bufferedSend(e){(this._buffering||!this._trySend(e))&&(this._buffer.push(e),this._bufferSize=this._buffer.length)}_trySend(e){if(!this.open)return!1;if(this.dataChannel.bufferedAmount>eY.MAX_BUFFERED_AMOUNT)return this._buffering=!0,setTimeout(()=>{this._buffering=!1,this._tryBuffer()},50),!1;try{this.dataChannel.send(e)}catch(e){return eI.error(`DC#:${this.connectionId} Error when sending:`,e),this._buffering=!0,this.close(),!1}return!0}_tryBuffer(){if(!this.open||0===this._buffer.length)return;let e=this._buffer[0];this._trySend(e)&&(this._buffer.shift(),this._bufferSize=this._buffer.length,this._tryBuffer())}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._buffer=[],this._bufferSize=0,super.close()}constructor(...e){super(...e),this._buffer=[],this._bufferSize=0,this._buffering=!1}}class eX extends eK{close(e){super.close(e),this._chunkedData={}}_handleDataMessage({data:e}){let t=i(e),n=t.__peerData;if(n){if("close"===n.type){this.close();return}this._handleChunk(t);return}this.emit("data",t)}_handleChunk(e){let t=e.__peerData,n=this._chunkedData[t]||{data:[],count:0,total:e.total};if(n.data[e.n]=new Uint8Array(e.data),n.count++,this._chunkedData[t]=n,n.total===n.count){delete this._chunkedData[t];let e=function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e)n.set(t,r),r+=t.byteLength;return n}(n.data);this._handleDataMessage({data:e})}}_send(e,t){let n=o(e);if(n instanceof Promise)return this._send_blob(n);if(!t&&n.byteLength>this.chunker.chunkedMTU){this._sendChunks(n);return}this._bufferedSend(n)}async _send_blob(e){let t=await e;if(t.byteLength>this.chunker.chunkedMTU){this._sendChunks(t);return}this._bufferedSend(t)}_sendChunks(e){let t=this.chunker.chunk(e);for(let e of(eI.log(`DC#${this.connectionId} Try to send ${t.length} chunks...`),t))this.send(e,!0)}constructor(e,t,r){super(e,t,r),this.chunker=new n,this.serialization=I.Binary,this._chunkedData={}}}class eq extends eK{_handleDataMessage({data:e}){super.emit("data",e)}_send(e,t){this._bufferedSend(e)}constructor(...e){super(...e),this.serialization=I.None}}class eQ extends eK{_handleDataMessage({data:e}){let t=this.parse(this.decoder.decode(e)),n=t.__peerData;if(n&&"close"===n.type){this.close();return}this.emit("data",t)}_send(e,t){let n=this.encoder.encode(this.stringify(e));if(n.byteLength>=ex.chunkedMTU){this.emitError(x.MessageToBig,"Message too big for JSON channel");return}this._bufferedSend(n)}constructor(...e){super(...e),this.serialization=I.JSON,this.encoder=new TextEncoder,this.decoder=new TextDecoder,this.stringify=JSON.stringify,this.parse=JSON.parse}}class eZ extends eJ{get id(){return this._id}get options(){return this._options}get open(){return this._open}get socket(){return this._socket}get connections(){let e=Object.create(null);for(let[t,n]of this._connections)e[t]=n;return e}get destroyed(){return this._destroyed}get disconnected(){return this._disconnected}_createServerConnection(){let e=new eN(this._options.secure,this._options.host,this._options.port,this._options.path,this._options.key,this._options.pingInterval);return e.on(M.Message,e=>{this._handleMessage(e)}),e.on(M.Error,e=>{this._abort(E.SocketError,e)}),e.on(M.Disconnected,()=>{this.disconnected||(this.emitError(E.Network,"Lost connection to server."),this.disconnect())}),e.on(M.Close,()=>{this.disconnected||this._abort(E.SocketClosed,"Underlying socket is already closed.")}),e}_initialize(e){this._id=e,this.socket.start(e,this._options.token)}_handleMessage(e){let t=e.type,n=e.payload,r=e.src;switch(t){case O.Open:this._lastServerId=this.id,this._open=!0,this.emit("open",this.id);break;case O.Error:this._abort(E.ServerError,n.msg);break;case O.IdTaken:this._abort(E.UnavailableID,`ID "${this.id}" is taken`);break;case O.InvalidKey:this._abort(E.InvalidKey,`API KEY "${this._options.key}" is invalid`);break;case O.Leave:eI.log(`Received leave message from ${r}`),this._cleanupPeer(r),this._connections.delete(r);break;case O.Expire:this.emitError(E.PeerUnavailable,`Could not connect to peer ${r}`);break;case O.Offer:{let e=n.connectionId,t=this.getConnection(r,e);if(t&&(t.close(),eI.warn(`Offer received for existing Connection ID:${e}`)),n.type===w.Media){let i=new eW(r,this,{connectionId:e,_payload:n,metadata:n.metadata});t=i,this._addConnection(r,t),this.emit("call",i)}else if(n.type===w.Data){let i=new this._serializers[n.serialization](r,this,{connectionId:e,_payload:n,metadata:n.metadata,label:n.label,serialization:n.serialization,reliable:n.reliable});t=i,this._addConnection(r,t),this.emit("connection",i)}else{eI.warn(`Received malformed connection type:${n.type}`);return}for(let n of this._getMessages(e))t.handleMessage(n);break}default:{if(!n){eI.warn(`You received a malformed message from ${r} of type ${t}`);return}let i=n.connectionId,o=this.getConnection(r,i);o&&o.peerConnection?o.handleMessage(e):i?this._storeMessage(i,e):eI.warn("You received an unrecognized message:",e)}}}_storeMessage(e,t){this._lostMessages.has(e)||this._lostMessages.set(e,[]),this._lostMessages.get(e).push(t)}_getMessages(e){let t=this._lostMessages.get(e);return t?(this._lostMessages.delete(e),t):[]}connect(e,t={}){if(t={serialization:"default",...t},this.disconnected){eI.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect, or call reconnect on this peer if you believe its ID to still be available."),this.emitError(E.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}let n=new this._serializers[t.serialization](e,this,t);return this._addConnection(e,n),n}call(e,t,n={}){if(this.disconnected){eI.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect."),this.emitError(E.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}if(!t){eI.error("To call a peer, you must provide a stream from your browser's `getUserMedia`.");return}let r=new eW(e,this,{...n,_stream:t});return this._addConnection(e,r),r}_addConnection(e,t){eI.log(`add connection ${t.type}:${t.connectionId} to peerId:${e}`),this._connections.has(e)||this._connections.set(e,[]),this._connections.get(e).push(t)}_removeConnection(e){let t=this._connections.get(e.peer);if(t){let n=t.indexOf(e);-1!==n&&t.splice(n,1)}this._lostMessages.delete(e.connectionId)}getConnection(e,t){let n=this._connections.get(e);if(!n)return null;for(let e of n)if(e.connectionId===t)return e;return null}_delayedAbort(e,t){setTimeout(()=>{this._abort(e,t)},0)}_abort(e,t){eI.error("Aborting!"),this.emitError(e,t),this._lastServerId?this.disconnect():this.destroy()}destroy(){this.destroyed||(eI.log(`Destroy peer with ID:${this.id}`),this.disconnect(),this._cleanup(),this._destroyed=!0,this.emit("close"))}_cleanup(){for(let e of this._connections.keys())this._cleanupPeer(e),this._connections.delete(e);this.socket.removeAllListeners()}_cleanupPeer(e){let t=this._connections.get(e);if(t)for(let e of t)e.close()}disconnect(){if(this.disconnected)return;let e=this.id;eI.log(`Disconnect peer with ID:${e}`),this._disconnected=!0,this._open=!1,this.socket.close(),this._lastServerId=e,this._id=null,this.emit("disconnected",e)}reconnect(){if(this.disconnected&&!this.destroyed)eI.log(`Attempting reconnection to server with ID ${this._lastServerId}`),this._disconnected=!1,this._initialize(this._lastServerId);else if(this.destroyed)throw Error("This peer cannot reconnect to the server. It has already been destroyed.");else if(this.disconnected||this.open)throw Error(`Peer ${this.id} cannot reconnect because it is not disconnected from the server!`);else eI.error("In a hurry? We're still trying to make the initial connection!")}listAllPeers(e=e=>{}){this._api.listAllPeers().then(t=>e(t)).catch(e=>this._abort(E.ServerError,e))}constructor(e,t){let n;if(super(),this._serializers={raw:eq,json:eQ,binary:eX,"binary-utf8":eX,default:eX},this._id=null,this._lastServerId=null,this._destroyed=!1,this._disconnected=!1,this._open=!1,this._connections=new Map,this._lostMessages=new Map,e&&e.constructor==Object?t=e:e&&(n=e.toString()),t={debug:0,host:ex.CLOUD_HOST,port:ex.CLOUD_PORT,path:"/",key:eZ.DEFAULT_KEY,token:ex.randomToken(),config:ex.defaultConfig,referrerPolicy:"strict-origin-when-cross-origin",serializers:{},...t},this._options=t,this._serializers={...this._serializers,...this.options.serializers},"/"===this._options.host&&(this._options.host=window.location.hostname),this._options.path&&("/"!==this._options.path[0]&&(this._options.path="/"+this._options.path),"/"!==this._options.path[this._options.path.length-1]&&(this._options.path+="/")),void 0===this._options.secure&&this._options.host!==ex.CLOUD_HOST?this._options.secure=ex.isSecure():this._options.host==ex.CLOUD_HOST&&(this._options.secure=!0),this._options.logFunction&&eI.setLogFunction(this._options.logFunction),eI.logLevel=this._options.debug||0,this._api=new eH(t),this._socket=this._createServerConnection(),!ex.supports.audioVideo&&!ex.supports.data){this._delayedAbort(E.BrowserIncompatible,"The current browser does not support WebRTC");return}if(n&&!ex.validateId(n)){this._delayedAbort(E.InvalidID,`ID "${n}" is invalid`);return}n?this._initialize(n):this._api.retrieveId().then(e=>this._initialize(e)).catch(e=>this._abort(E.ServerError,e))}}eZ.DEFAULT_KEY="peerjs",window.peerjs={Peer:eZ,util:ex},window.Peer=eZ})();
+
+</script>
+<script>
+'use strict';
+/* ========== 卡片內容：想改題目，直接改這裡 ==========
+   任務前面的代號：b=都可以　n=在一起才抽得到　f=遠距才抽得到 */
+const ROOM='1205'; // 你們的房號
+const TRUTH=[
+'第一次見到我的時候，你心裡在想什麼？','你是什麼時候發現自己喜歡上我的？','我做過哪件小事，讓你偷偷感動很久？','我最常讓你笑出來的是什麼？',
+'如果只能留下一段我們的回憶，你會選哪一段？','你覺得我們最像的地方是什麼？','你覺得我們最不像、但剛好互補的是什麼？','最近有什麼事，你想說但還沒跟我說？',
+'你心情不好的時候，最希望我怎麼做？','有哪句話，你希望我可以更常說？','我有什麼習慣，你一開始不懂，現在覺得可愛？','你最想重新過一次我們的哪一天？',
+'你手機裡，我的聯絡人名稱是什麼？為什麼？','你有沒有偷偷跟朋友炫耀過我？說了什麼？','我們第一次吵架時，你其實在想什麼？','有什麼事是認識我之後才開始喜歡的？',
+'你覺得我什麼時候最迷人？','如果明天突然放假一天，你想跟我怎麼過？','十年後的某個星期天早上，你希望我們在做什麼？','你最近一次想我，是因為看到什麼？',
+'有什麼小事你一直在讓我？','用三個形容詞形容我，不能用「可愛」。','如果我是一種食物，會是什麼？為什麼？','你最喜歡聽我聊哪個話題？',
+'你覺得我哪方面比我自己以為的還厲害？','你小時候的夢想是什麼？現在還想嗎？','今年到現在，你最累的是哪一段時間？','你覺得「被愛」是什麼感覺？',
+'我們之間，你最想一直保留的習慣是什麼？','你最想帶我去的地方是哪裡？','你做過最笨、但是為了我的事是什麼？','我傳過的訊息裡，你印象最深的是哪一則？',
+'你有沒有假裝喜歡過我送的東西？','如果交換身體一天，你第一件事會做什麼？','你覺得我們家的家規第一條應該是什麼？','你最近在煩惱什麼？我可以怎麼幫你？',
+'如果要幫我們的故事取一個片名，會叫什麼？','有什麼事，你想跟我一起學？','你最喜歡我身上的哪個小地方？','今天你最想謝謝我的是什麼？',
+'你第一次跟朋友介紹我的時候，是怎麼說的？',
+'我們在一起之後，你改變最多的是什麼？',
+'你什麼時候會覺得「還好有你在」？',
+'有哪首歌，你一聽到就會想到我？',
+'你最喜歡我們哪一次旅行？為什麼？',
+'你覺得我們的第一次約會可以打幾分？扣分扣在哪？',
+'你有沒有偷偷生過我的氣，但沒有說？',
+'我說過哪句話，你到現在還記得？',
+'我煮過或買過的東西裡，你最喜歡哪一樣？',
+'如果我們一起開一間店，會賣什麼？',
+'如果中了一千萬，你第一件想跟我做的事是什麼？',
+'如果可以去我的童年待一天，你想對小時候的我說什麼？',
+'你最想跟我一起戒掉的壞習慣是什麼？',
+'你覺得我生氣的時候像什麼動物？',
+'你覺得我睡著的時候是什麼樣子？',
+'哪件家事你其實超討厭，但一直沒說？',
+'你覺得我們誰比較黏人？舉一個證據。',
+'你覺得我們誰比較會撒嬌？',
+'你最想聽到我稱讚你哪一點？',
+'什麼時候你會想要一個人靜一靜？',
+'你希望我們吵架的時候，有什麼默契？',
+'你最近一次因為我而開心，是什麼事？',
+'你最近一次覺得有點失落，是什麼時候？',
+'有什麼事你很擔心，但怕我也跟著擔心，所以沒說？',
+'你覺得我最不會照顧自己的地方是哪裡？',
+'你想把我介紹給誰認識？為什麼？',
+'你家人對我的第一印象是什麼？老實說。',
+'如果我們養一隻寵物，你想養什麼、取什麼名字？',
+'你心中完美的一個平日晚上是什麼樣子？',
+'你最想收到我送的什麼？不能說「都可以」。',
+'你收過最喜歡的禮物是什麼？',
+'如果可以預約我一整天，你會安排什麼行程？',
+'我有什麼口頭禪？你最喜歡哪一句？',
+'你學得最像我的一句話是什麼？現在學一次。',
+'我們之間最好笑的一個誤會是什麼？',
+'你最想忘記的一次糗事是什麼？',
+'你做過最勇敢的決定是什麼？',
+'你現在最想對五年前的自己說什麼？',
+'你最怕失去什麼？',
+'什麼事情會讓你覺得很有安全感？',
+'你覺得我們現在的相處，可以打幾分？怎麼多一分？',
+'今年你最想跟我一起完成的一件事是什麼？',
+'你希望我們老了以後住在哪裡？',
+'你想像中，八十歲的我會是什麼樣子？',
+'如果我們的故事是一道菜，會是什麼味道？',
+'如果只能用一個字形容我們，你會用哪個字？',
+'你最捨不得我做什麼事？',
+'有沒有一件事，你覺得只有我懂你？',
+'你覺得自己最像我的哪一點，是被我傳染的？',
+'你有沒有因為我，推掉過別的約？',
+'我不在的時候，你最常做什麼？',
+'你最喜歡我們一起吃的哪一家店？',
+'如果我突然變成一隻貓，你會怎麼照顧我？',
+'你第一次想牽我的手，是什麼時候？',
+'你覺得我哪個表情最好笑？',
+'有什麼事，你想跟我道歉但一直沒機會說？',
+'如果要寫一條只有我們懂的暗號，會是什麼？',
+'你最想跟我重看哪一部電影或影集？',
+'你覺得什麼時候我們最有默契？',
+'如果明天是世界末日，今晚你想跟我吃什麼？',
+'你覺得我們是怎麼從朋友變成情侶的？用你的版本講一次。',
+'在一起之前，你有沒有偷偷打聽過我？',
+'你第一次傳訊息給我之前，猶豫了多久？',
+'你什麼時候第一次覺得「就是這個人了」？',
+'我第一次讓你覺得很意外的是什麼事？',
+'你記得我們第一次一起吃的東西是什麼嗎？',
+'剛在一起的時候，你最緊張什麼？',
+'如果沒有遇見我，你覺得你現在會在做什麼？',
+'你覺得我們相遇是運氣，還是注定？',
+'我們之間有哪個巧合，你到現在還覺得很神奇？',
+'你覺得我最像哪一種天氣？',
+'你覺得我最像哪一種飲料？甜度冰塊也要說。',
+'如果我是一部電影，會是什麼類型？',
+'如果幫我設計一個專屬節日，那天要做什麼？',
+'如果我有一張說明書，第一條注意事項是什麼？',
+'如果我們一起參加實境節目，誰會先被淘汰？',
+'如果我們兩個一起困在電梯裡，會發生什麼事？',
+'如果可以帶我回到你的高中，你想讓我看到什麼？',
+'如果可以跟我互換工作一天，你最怕遇到什麼？',
+'如果我失憶了，你會怎麼讓我重新喜歡上你？',
+'如果有一台時光機只能坐一次，你想回到過去還是去未來？',
+'如果我們是一組搭檔，隊名叫什麼？',
+'如果全世界只剩下一種食物，你希望是什麼？',
+'如果有一天不用上班也不缺錢，你一週會怎麼安排？',
+'如果我們一起去荒島，你會帶哪三樣東西？我不能算。',
+'你手機裡最常打給誰？我排第幾？',
+'你一天裡面，最想跟我說話的是哪個時間？',
+'你下班之後，第一個想做的事是什麼？',
+'你心情好的時候，有什麼小動作？',
+'你說「沒事」的時候，其實通常是什麼意思？',
+'你最容易因為什麼小事感到幸福？',
+'你最容易因為什麼小事不耐煩？',
+'你壓力大的時候，最不想聽到哪句話？',
+'你覺得自己最難相處的地方是什麼？',
+'你覺得自己最值得被喜歡的地方是什麼？',
+'你有什麼堅持，別人都覺得很奇怪？',
+'你小時候最怕什麼？現在還怕嗎？',
+'你小時候做過最調皮的事是什麼？',
+'你爸媽有哪個相處方式，你想學起來？',
+'你爸媽有哪個相處方式，你不想學？',
+'你家有什麼特別的傳統，想帶著我一起過？',
+'你人生中最重要的一位朋友是誰？為什麼？',
+'有哪一句別人說過的話，影響你很深？',
+'你最近學到最有用的一件事是什麼？',
+'你最近一次哭，是因為什麼？',
+'你最近一次大笑，是因為什麼？',
+'你最近買過最划算的東西是什麼？',
+'你最近買過最後悔的東西是什麼？',
+'你覺得錢花在哪裡最值得？',
+'你覺得我們花錢的觀念，哪裡最不一樣？',
+'你覺得家裡哪一個角落，最有我們的味道？',
+'你理想中的家，一定要有什麼？',
+'你想要的廚房、客廳、臥室，最在意哪一間？',
+'假日你比較想出門還是在家？我選錯過幾次？',
+'你最喜歡我們一起做的哪件無聊小事？',
+'你覺得我們最厲害的合作是哪一次？',
+'你覺得我最會挑什麼？最不會挑什麼？',
+'你覺得我開車或走路時，最好笑的習慣是什麼？',
+'我有哪個朋友，你覺得最有趣？',
+'我點餐的時候，你心裡通常在想什麼？',
+'我哪一次打扮，讓你最有印象？',
+'我哪一次生病或不舒服，你最擔心？',
+'我做過哪個決定，你其實很佩服？',
+'我有哪個煩惱，你覺得可以放下了？',
+'你覺得我最常誤會你什麼？',
+'你覺得你最常誤會我什麼？',
+'我們吵架之後，你比較希望誰先開口？怎麼開口？',
+'你覺得道歉最重要的是哪一個部分？',
+'有沒有哪次吵架，你後來覺得自己也有錯？',
+'你希望我在外人面前怎麼對你？',
+'你什麼時候會吃醋？說一次真的。',
+'你覺得情侶之間，可以有祕密嗎？',
+'你覺得結婚跟談戀愛，最大的差別是什麼？',
+'你覺得一段關係裡，最不能少的是什麼？',
+'你覺得我們兩個最需要一起練習的是什麼？',
+'你有沒有什麼夢想，覺得講出來會被笑？',
+'接下來三年，你最想學會什麼？',
+'接下來一個月，你最期待哪一天？',
+'你最想跟我一起養成的好習慣是什麼？',
+'你最想跟我一起吃遍哪個城市？',
+'你最想跟我一起聽哪個歌手的演唱會？',
+'如果我們去旅行只能帶一個背包，你會塞什麼？',
+'旅行的時候，你最怕我做什麼？',
+'你最想住一個月看看的地方是哪裡？',
+'你希望每年的哪一天，我們固定只留給彼此？',
+'你希望我記得你的哪一件小事？',
+'你想在我的手機備忘錄裡，留下哪一句話？',
+'如果今天要頒一個獎給我，獎項名稱是什麼？',
+'說一件今天發生、你還沒告訴我的小事。',
+'玩到現在，你發現了我哪件以前不知道的事？'];
+const TASK=[
+['b','認真說出對方今天的三個優點，不能笑場。'],['b','用 30 秒模仿對方平常講話的樣子。'],['b','幫對方取一個今天限定的新綽號，用到明天。'],
+['b','哼一首會讓你想到對方的歌，讓對方猜歌名。'],['b','用旁白的口氣，描述對方現在正在做的事。'],['b','講一個冷笑話。對方沒笑的話，再講一個。'],['b','對方出一個表情，你要在 5 秒內做出來。'],
+['b','跟對方約好這個月的一次約會，現在就決定日期。'],['b','說出你欠對方的一件小事，並承諾什麼時候補上。'],['b','用五個字跟對方告白。'],['b','讓對方問你任何一個問題，你要老實回答。'],
+['n','抱對方 20 秒，中間都不能說話。'],['n','幫對方按摩肩膀兩分鐘。'],['n','跟對方對看 30 秒，先笑的人去倒水。'],['n','牽著手，直到下一張卡完成才能放開。'],
+['n','放一首歌，跟對方慢舞到副歌結束。'],['n','用手指在對方背上寫三個字，讓對方猜。'],
+['n','餵對方吃一口東西，或喝一口水。'],['n','閉上眼睛，用手摸出對方的五官並形容出來。'],['n','幫對方整理一次頭髮。'],['n','替對方做一件現在就能做的小家事。'],
+['f','錄一段 10 秒的晚安語音傳給對方。'],['f','兩個人同時倒一杯喝的，隔著螢幕乾杯。'],
+['f','約好下次見面第一件要做的事。'],['f','幫對方點一首今晚睡前聽的歌，把連結傳過去。'],['f','打視訊給對方，30 秒內只能用表情溝通。'],
+['f','傳三個表情符號形容你今天的心情，讓對方猜原因。'],['b','用新聞主播的口氣，播報對方今天過得怎麼樣。'],
+['b','一分鐘內，說出十件跟對方有關的事。'],
+['b','用最誇張的語氣稱讚對方，持續 20 秒。'],
+['b','用動物叫聲表達「我喜歡你」，讓對方猜是什麼動物。'],
+['b','用台語說一句情話，不會就現學。'],
+['b','現場編一首四句的歌，歌詞要有對方的名字。'],
+['b','三回合猜拳，輸的人答應贏的人一個小要求。'],
+['b','說三件關於自己的事，兩真一假，讓對方猜哪件是假的。'],
+['b','接下來五分鐘，講話結尾都要加「大人」。'],
+['b','模仿一位你們都認識的人，讓對方猜是誰。'],
+['b','用廣告台詞的方式推銷對方，不能說缺點。'],
+['b','跟對方玩一輪文字接龍，先卡住的人說一句好聽話。'],
+['b','把你們第一次約會，用說書人的口氣講一遍。'],
+['b','對方說一個詞，你要立刻編出一句土味情話。'],
+['b','說出對方的三個小習慣，說錯一個就再加一個。'],
+['b','幫對方想一個超級英雄的名字和一項超能力。'],
+['b','不用「你」這個字，跟對方聊一分鐘。'],
+['b','跟對方說一件你一直很感謝對方的事。'],
+['b','假裝第一次見面，重新跟對方搭訕一次。'],
+['b','用三句話，預告你們的下一次約會。'],
+['b','說出一個你答應過、但還沒做到的事，現在訂一個日期。'],
+['b','兩個人同時說出下一餐想吃什麼，一樣的話就一起吃。'],
+['b','用氣音講完一個 30 秒的鬼故事。'],
+['b','讓對方指定一種口音，你用那個口音自我介紹。'],
+['n','跟對方比腕力，輸的人抱贏的人一下。'],
+['n','公主抱對方，抱不動就改成大大的擁抱。'],
+['n','幫對方倒一杯喝的，端過去時要說一句服務生台詞。'],
+['n','兩個人背靠背坐著，各說一件今天的好事。'],
+['n','跟對方自創一個專屬的擊掌方式，練到成功三次。'],
+['n','單腳站立，同時說出喜歡對方的五個理由。'],
+['n','幫對方捏捏手掌，兩隻手各一分鐘。'],
+['n','用枕頭或外套，幫對方做一個最舒服的位置。'],
+['n','學對方走路的樣子，在房間走一圈。'],
+['n','玩木頭人一分鐘，先動的人親對方臉頰一下。'],
+['n','用鼻子輕輕碰對方的鼻子三下。'],
+['n','讓對方躺在你腿上，一起發呆一分鐘。'],
+['n','閉著眼睛，靠摸手猜出對方比的數字，連續三次。'],
+['n','牽著對方，在家裡散步一圈，當導遊介紹每個角落。'],
+['n','幫對方按摩太陽穴，直到對方說舒服。'],
+['f','兩個人同時從三數到零，一起說出現在最想念對方的什麼。'],
+['f','傳一段語音，內容是「如果我現在在你旁邊，我會…」。'],
+['f','今晚睡前打給對方，說完晚安才能掛電話。'],
+['f','用文字描述你現在看到的東西，讓對方猜你在哪裡。'],
+['f','傳一則訊息，每句開頭要連成對方的名字。'],
+['f','約一部片，今晚或明天同一時間按下播放。'],
+['f','只用表情符號講一個你們的回憶，讓對方猜是哪一次。'],
+['f','幫對方點一份吃的，或約好下次要請對方吃什麼。'],
+['f','唸一段你最近看到、覺得很適合對方的話。'],
+['f','兩個人各寫下見面第一句要說的話，同時送出。'],
+['f','設一個明天的鬧鐘，時間到就傳一句早安給對方。'],
+['b','用體育主播的口氣，轉播對方接下來 30 秒的動作。'],
+['b','用三種不同的情緒，各說一次「你吃飽了沒」。'],
+['b','用對方的名字，造一個很浪漫的句子。'],
+['b','用一句成語形容對方，再解釋為什麼。'],
+['b','閉上眼睛，說出對方今天穿什麼、什麼顏色。'],
+['b','假裝你是導覽員，介紹對方這位「珍貴館藏」。'],
+['b','模仿對方撒嬌的樣子，要讓對方承認很像。'],
+['b','模仿對方講電話的樣子。'],
+['b','把今天的心情唱出來，旋律自己編。'],
+['b','跟對方玩「我沒做過」，兩個人各說三件。'],
+['b','跟對方玩快問快答，十題都不能想超過兩秒。'],
+['b','讓對方考你三題關於自己的問題，答錯就唱一句歌。'],
+['b','說出對方最愛的飲料、食物和零食，三個都要對。'],
+['b','說出三個重要日子，像生日或紀念日，不能偷看。'],
+['b','繞口令「四是四，十是十」，連說三次不能打結。'],
+['b','用倒著講的方式，說出一句稱讚，讓對方猜。'],
+['b','給對方三個線索，讓對方猜你現在想吃什麼。'],
+['b','用十個字以內，總結你們今年的故事。'],
+['b','幫你們的週末訂一個主題，再說出三個行程。'],
+['b','幫對方明天的心情，寫一句專屬天氣預報。'],
+['b','用古人的口氣，邀請對方一起吃宵夜。'],
+['b','用老師的口氣，給對方寫一句期末評語。'],
+['b','用客服的口氣，處理一件對方的小抱怨。'],
+['b','說一個只有你們兩個才懂的笑點，說完要一起笑。'],
+['b','許三個願望，其中一個要跟對方有關。'],
+['b','跟對方交換一個今天的煩惱，各給一個建議。'],
+['b','接下來三分鐘，對方說什麼你都要先回「好主意」。'],
+['b','猜對方現在最想做什麼，猜中的話就排進行程。'],
+['n','用一隻手幫對方泡一杯喝的，另一隻手要牽著。'],
+['n','跟對方比誰能憋笑最久，輸的人去拿零食。'],
+['n','模仿一尊雕像，讓對方擺你的姿勢，撐 20 秒。'],
+['n','把對方當成麥克風架，唱一段副歌。'],
+['n','用手比一個動物的影子或形狀，讓對方猜。'],
+['n','兩個人手勾手，一起喝一口水。'],
+['n','幫對方梳頭髮，或輕輕抓抓頭皮一分鐘。'],
+['n','幫對方捏捏小腿或腳底，兩邊各一分鐘。'],
+['n','牽著對方的手，說出你最喜歡這雙手的原因。'],
+['n','找出家裡或身邊一樣東西，說出你們跟它的故事。'],
+['n','用筷子夾一樣小零食，餵到對方嘴裡。'],
+['n','跟對方玩拍手節奏，你拍一段，對方要重複一次。'],
+['n','玩一二三木頭人三回合，輸的人幫忙倒垃圾。'],
+['n','兩個人一起深呼吸五次，節奏要一樣。'],
+['n','教對方一個你會的伸展動作，一起做完。'],
+['n','用擁抱的力氣，告訴對方你今天有多累。'],
+['n','對方閉眼，你把一樣東西放到對方手上，請對方猜。'],
+['n','用一張紙，30 秒內畫出對方的樣子。'],
+['n','寫一張小紙條，藏在對方明天會看到的地方。'],
+['n','一起把桌面整理乾淨，邊整理邊放一首歌。'],
+['n','跟對方來一場枕頭大戰，限時 30 秒。'],
+['n','讓對方靠在你肩膀上，直到你講完一個小故事。'],
+['n','站起來，跟對方跳一段自己編的開場舞。'],
+['n','兩個人十指緊扣，輪流說一件明年想做的事。'],
+['f','打一段話給對方，開頭是「今天最想跟你說的是」。'],
+['f','用語音說一個睡前小故事，主角是你們兩個。'],
+['f','用語音哼一段旋律，讓對方猜是哪首歌。'],
+['f','幫對方規劃下次見面的一日行程，早中晚都要有。'],
+['f','告訴對方，下次見面你想先吃哪一家。'],
+['f','用文字下一盤井字棋，輸的人說一句情話。'],
+['f','玩文字版終極密碼，一到一百，猜中的人被稱讚。'],
+['f','傳一個你最近常聽的歌名，說說為什麼喜歡。'],
+['f','兩個人同時去裝一杯水，回來後一起喝完。'],
+['f','兩個人同時抬頭看天空，各自描述看到什麼。'],
+['f','說出你現在身邊最像對方的一樣東西，並解釋。'],
+['f','用語音模仿對方平常跟你說晚安的樣子。'],
+['f','猜對方現在的姿勢，猜錯就換你照做一次。'],
+['f','開著通話，一起安靜一分鐘，聽聽彼此的聲音。'],
+['f','幫對方想一句明天出門前要對自己說的話。'],
+['f','列出下次見面要帶給對方的三樣東西。'],
+['f','跟對方約好一個晚餐，隔著螢幕吃一樣的東西。'],
+['f','輪流各打一句，一起接出一個五句話的小故事。'],
+['f','算算看，距離下次見面還有幾天，再取一個倒數名稱。'],
+['f','傳一段語音，叫對方起床，留給對方明天早上聽。'],
+['f','用三句話描述你今天的一天，其中一句是假的。']];
+// 代號：sun=晴天　rain=雨天　any=都可以
+// 臉紅題：打開「臉紅模式」才抽得到
+const HOT_TRUTH=[
+'我穿什麼的時候，你最難專心？','我做什麼小動作，會讓你突然心跳加速？','你最喜歡我親你哪裡？','我們哪一次接吻，你到現在還會回想？',
+'你有沒有在很不適合的場合，突然很想親我？那是在哪裡？','你覺得自己哪裡最怕癢，或最敏感？','我說哪句話，你會馬上投降？','你做過跟我有關、不好意思說的夢嗎？可以只說一半。',
+'如果今晚完全不用早睡，你想怎麼過？','你喜歡我主動一點，還是你主動一點？','我身上的什麼味道，會讓你想靠近？','有什麼浪漫的事，你一直想試，但還沒跟我開口？',
+'關燈以後，你最喜歡我們做的哪件事？抱著聊天也算。','你覺得我什麼時候最性感？','用一到十分，你現在有多想我靠過來？','下次一起去旅行，你最期待回到房間後的什麼？',
+'我們第一次接吻的時候，你其實在想什麼？',
+'你比較喜歡慢慢來的吻，還是突然的吻？',
+'我哪一個眼神，會讓你知道我在想什麼？',
+'你最喜歡我從哪裡抱你？',
+'你有沒有在上班的時候，突然想到我而分心？想到什麼？',
+'你覺得我們之間，誰比較會忍不住？',
+'你最喜歡我用什麼語氣叫你？',
+'如果我現在靠到你耳邊，你最想聽到什麼？',
+'你最想在哪個地方，跟我接一個很久的吻？',
+'哪一次約會，你其實一直捨不得回家？',
+'你覺得什麼樣的燈光和音樂，最有氣氛？',
+'剛洗完澡的我，跟剛睡醒的我，你比較喜歡哪一個？',
+'你最喜歡我碰你的頭髮、手，還是背？',
+'你有沒有故意撩過我，但我沒發現？',
+'我做過最撩你的一件事是什麼？',
+'如果今晚由你安排，關燈前的最後一小時要做什麼？',
+'你最喜歡我身上哪個別人不會注意到的地方？',
+'你會不會偷看我換衣服？老實說。',
+'什麼時候你最想把手機丟掉，只看著我？',
+'如果只能留一種，你選擁抱、親吻，還是牽手睡覺？',
+'你最喜歡早上的親密，還是晚上的親密？',
+'有什麼時候，你明明想要我靠近，卻不好意思說？',
+'你想要我穿什麼顏色的睡衣？',
+'說一個你想跟我玩的情侶小遊戲，害羞的也可以。',
+'你最喜歡我們的哪一種擁抱？示範或形容一下。',
+'我說「晚安」的時候，你有沒有其實還不想睡？',
+'你有沒有因為我的聲音而心癢過？是哪一次？',
+'我靠近的時候，你身體的第一個反應是什麼？',
+'你覺得最浪漫的一個吻，應該在什麼天氣？',
+'我什麼樣的打扮，會讓你不想讓我出門？',
+'你比較喜歡我穿你的衣服，還是穿自己的睡衣？',
+'你比較喜歡我幫你吹頭髮，還是幫你按摩？',
+'你喜歡我用眼神暗示你，還是直接說？',
+'你有沒有一個弱點，被我碰到就會笑或腿軟？',
+'你覺得我最會親，還是最會抱？',
+'你有沒有收過我的訊息，害你在外面臉紅？',
+'你最想聽我在你耳邊叫你什麼？',
+'你會為了多抱五分鐘，放棄什麼？',
+'我們哪一次旅行的晚上，你最難忘？',
+'如果只能親我三個地方，你會選哪三個？',
+'如果今晚停電，你第一件想跟我做的事是什麼？',
+'如果外面下大雨不能出門，你想怎麼跟我耗一天？',
+'如果我說今晚都聽你的，你會先說哪一句？',
+'如果我們一起泡溫泉，你會害羞嗎？',
+'如果我現在穿著你最喜歡的那套，你會先做什麼？',
+'你覺得親密的時候，最重要的感覺是什麼？',
+'你希望我在親密的時候，多問你哪一句話？',
+'你喜歡被抱著睡，還是抱著我睡？',
+'你喜歡輕輕的碰觸，還是用力的擁抱？',
+'你喜歡燈全關，還是留一盞小燈？',
+'你覺得我們的默契，在哪一個時刻最明顯？',
+'你有沒有偷偷看著我發呆，被我發現過？',
+'你記得我們第一次一起過夜，你有多緊張嗎？',
+'你記得第一次牽手時，手心有沒有流汗？',
+'你做過最大膽的一次示愛是什麼？',
+'你最想在哪一種旅館房間，跟我待一整天？',
+'你覺得哪一首歌，最適合我們關燈的時候聽？',
+'你覺得什麼味道，最有約會的氣氛？',
+'你有沒有假裝睡著，只為了讓我抱你？',
+'你有沒有故意靠很近，看我會不會臉紅？',
+'說一個你想多一點，但沒說出口的親密小動作。',
+'說一件你不太喜歡、希望我溫柔一點的事。',
+'我今天有沒有哪一刻，讓你想直接親下去？',
+'現在這一刻，你想要我離你多近？',
+'你覺得我們最有火花的一晚是哪一晚？',
+'你最近一次很想要我，是什麼時候？',
+'我做什麼事，會讓你瞬間很有感覺？',
+'你喜歡慢慢醞釀，還是直接一點？',
+'你覺得前戲最不能少的是什麼？',
+'你最喜歡我從哪裡開始吻你？',
+'你最希望我多花一點時間在你哪個地方？',
+'你身上最敏感的三個地方，依序是哪裡？',
+'你有沒有一個只有我知道的敏感帶？',
+'你喜歡我在床上說話，還是安靜一點？',
+'你最想在床上聽到我說哪一句話？',
+'你有什麼話想在床上說，但一直不好意思？',
+'你喜歡掌握主導權，還是把自己交給我？',
+'如果今晚你完全主導，你會怎麼開始？',
+'如果今晚我完全主導，你希望我怎麼開始？',
+'你最喜歡在哪個時段親密？為什麼？',
+'早上剛醒的時候，你會不會特別想要？',
+'你喜歡開燈還是關燈？理由要老實說。',
+'你喜歡看著我的眼睛，還是閉上眼睛感受？',
+'你最喜歡我穿哪一件內衣或睡衣？',
+'你想像過我穿什麼特別的衣服嗎？',
+'你比較喜歡我自己脫，還是你幫我脫？',
+'脫衣服的時候，你最喜歡看哪個瞬間？',
+'你覺得蕾絲、絲質、還是你的襯衫，最誘人？',
+'你喜歡我擦香水，還是我本來的味道？',
+'你最喜歡我發出的什麼聲音？',
+'你有沒有因為我的一個表情，突然失去理智？',
+'你最喜歡我用手，還是用嘴唇撩你？',
+'你喜歡輕輕的挑逗，還是有一點強勢？',
+'你喜歡被輕咬嗎？咬哪裡最好？',
+'你喜歡我在你身上留下吻痕嗎？可以在哪裡？',
+'你有沒有做過跟我有關的春夢？劇情大綱是什麼？',
+'你獨處的時候，有沒有想著我？',
+'你想過最害羞的一個畫面是什麼？',
+'你有什麼幻想，覺得可以跟我試試看？',
+'你有什麼幻想，只想放在心裡、不想真的做？',
+'你最想嘗試的一種角色扮演是什麼？',
+'如果我們假裝是陌生人在酒吧認識，你會怎麼搭訕？',
+'如果我扮老闆、你扮新人，你撐得了多久？',
+'你想不想試試蒙住眼睛？你要當哪一個？',
+'你想不想試試把手輕輕綁起來？你要當哪一個？',
+'你對情趣用品有什麼想法？好奇、喜歡，還是沒興趣？',
+'如果要一起挑一樣情趣小物，你會挑什麼？',
+'有沒有哪個姿勢，是你心裡的第一名？',
+'有沒有哪個姿勢，你一直想試但沒開口？',
+'有沒有哪個姿勢，其實你不太舒服？',
+'除了床上，家裡你最想在哪個地方親密？',
+'沙發、浴室、廚房，你選哪一個？為什麼？',
+'一起洗澡的時候，你最喜歡做什麼？',
+'旅行的時候，你是不是比較放得開？',
+'你記憶中最瘋狂的一次是哪一次？',
+'你記憶中最溫柔的一次是哪一次？',
+'你記憶中最好笑的一次，發生了什麼事？',
+'我們有沒有哪一次，差點被別人發現？',
+'你第一次看到我沒穿衣服時，心裡在想什麼？',
+'我們第一次的時候，你有多緊張？',
+'你覺得我們現在，比剛在一起時更合拍了嗎？',
+'你覺得我進步最多的是什麼？',
+'你最想教我的一件事是什麼？',
+'你最想請我教你的一件事是什麼？',
+'你什麼時候會想拒絕，但不知道怎麼說？',
+'我怎麼問你，你會最願意說出自己想要什麼？',
+'你希望我怎麼暗示你今晚可以？',
+'你平常怎麼暗示我？我漏接過幾次？',
+'如果我們要訂一個親密暗號，你想用哪個字？',
+'你覺得一週幾次，對你來說最剛好？',
+'你比較在意次數，還是氣氛？',
+'你有沒有太累但還是很想抱著我睡的時候？',
+'結束之後，你最希望我做什麼？',
+'結束之後，你喜歡聊天、抱抱，還是一起去沖澡？',
+'哪個時刻，會讓你覺得身體跟心都很靠近我？',
+'你對自己的身體，最有自信的是哪裡？',
+'你對自己的身體，最害羞的是哪裡？',
+'你希望我多稱讚你身體的哪裡？',
+'你最喜歡我身體的哪一條線條？',
+'你最喜歡我的背、腰，還是腿？',
+'如果只能摸我一個地方摸一分鐘，你選哪裡？',
+'你最喜歡我的手放在你身上的哪裡？',
+'你喜歡我抓你的頭髮嗎？輕輕的還是用力的？',
+'你喜歡被壓在牆上親嗎？',
+'你喜歡我突然從後面抱住你，再往脖子親嗎？',
+'你喜歡接吻的時候，我的手放哪裡？',
+'你最喜歡哪一種吻？輕碰、慢吻，還是熱吻？',
+'熱吻的時候，你通常在想什麼？',
+'你覺得接吻多久，會讓你忍不住想更進一步？',
+'你能忍著不碰我多久？',
+'如果規定今晚只能親、不能做別的，你撐得住嗎？',
+'如果規定今晚只能說「還要」和「停」，你會先說哪個？',
+'如果今晚有三個願望，你會許哪三個？',
+'如果今晚我只穿一件衣服等你，你希望是哪一件？',
+'如果我傳訊息說「早點回家」，你會想到什麼？',
+'如果現在馬上回房間，你想先做什麼？',
+'如果我們有一整個週末不出門，你會怎麼安排晚上？',
+'如果我們去住汽車旅館，你想選什麼主題的房間？',
+'如果我幫你全身按摩，你能撐到按完嗎？',
+'如果我現在坐到你腿上，你的手會放哪裡？',
+'如果我在你耳邊說「我想要你」，你會怎麼回？',
+'如果把你最喜歡的一晚寫成小說，書名是什麼？',
+'如果用溫度形容你現在的感覺，是幾度？',
+'用一種食物，形容我在床上的樣子。',
+'用一種動物，形容你自己在床上的樣子。',
+'用三個字，形容我們的親密時光。',
+'用一到十分，評一下我撩人的功力，再教我多一分。',
+'你覺得我最不自覺撩到你的時候，是在做什麼？',
+'我什麼姿勢躺著，會讓你想靠過來？',
+'我洗澡的時候，你有沒有想過要一起進來？',
+'我換衣服的時候，你會假裝沒看到嗎？',
+'我運動完流汗的樣子，你覺得性感嗎？',
+'我認真工作的樣子，會不會讓你想使壞？',
+'我喝了一點酒的樣子，你覺得哪裡最不一樣？',
+'你最想在我身上哪裡，寫上你的名字？',
+'你最想用嘴唇慢慢走過我的哪一段路線？',
+'你最喜歡我用指尖，還是用掌心碰你？',
+'你最怕我碰你哪裡，因為會忍不住？',
+'你最受不了我哪一種撒嬌？',
+'你有沒有因為吃醋，反而更想要我？',
+'你有沒有吵完架，反而特別想跟我親密？',
+'你有沒有假裝很累，其實在等我主動？',
+'你有沒有偷偷查過，要怎麼讓我更開心？',
+'你有沒有跟朋友聊過我們的親密事？說到哪裡？',
+'你有沒有在外面，偷偷想把我帶回家？',
+'你有沒有看電影看到一半，心思全在我身上？',
+'你有沒有哪一次，其實還想再來一次？',
+'哪一種音樂，會讓你馬上想到親密的畫面？',
+'哪一種燈光，會讓你覺得我特別迷人？',
+'哪一種布料貼在皮膚上，你最有感覺？',
+'哪一句情話，你表面嫌肉麻，其實很有用？',
+'你覺得親密前，我說什麼會破壞氣氛？',
+'你覺得最能炒熱氣氛的小遊戲是什麼？',
+'你覺得視訊的時候，我怎麼樣最撩？',
+'分開很久再見面，你第一個晚上最想怎麼過？',
+'分開睡的晚上，你最想念我身體的哪一部分？',
+'你想不想試試，整晚只用眼神和手指溝通？',
+'你想不想試試，在鏡子前面抱著我？',
+'你想不想試試，用冰塊或溫熱的毛巾玩一下？',
+'你想不想試試，讓我餵你吃東西，再親掉？',
+'你想不想試試，我說停你就停、說繼續你才繼續？',
+'你想不想試試，提早一整天就開始互相撩？',
+'你想不想試試，一場只脫衣服、不准碰的比賽？',
+'有什麼是你絕對不想在床上做的？',
+'有什麼是你以前不喜歡，現在卻喜歡的？',
+'有什麼小細節，會讓你覺得被好好疼愛？',
+'你覺得我在床上，最可愛的瞬間是什麼？',
+'你覺得我在床上，最性感的瞬間是什麼？',
+'你最想把我們哪一次，再原封不動重來？',
+'你今天有沒有想過，晚上要對我做什麼？',
+'此刻，你最想要我親你哪裡？',
+'此刻，你最想聽我說哪一句壞壞的話？',
+'此刻，你想要我多穿一件，還是少穿一件？',
+'今晚這個遊戲結束之後，你想怎麼收尾？'];
+const HOT_TASK=[
+['n','在對方耳邊，小聲說一句只有對方能聽到的話。'],['n','親對方一下，位置由你決定。'],['n','閉上眼睛，讓對方親一個地方，猜猜是哪裡。'],['n','跟對方額頭貼額頭，看著彼此 30 秒，不可以先親。'],
+['n','從背後抱住對方，直到對方說可以放開。'],['n','用指尖在對方手臂上慢慢畫圈一分鐘。'],['n','給對方一個至少 10 秒的吻。'],['n','坐到對方旁邊最近的位置，維持到下一張卡結束。'],
+['n','幫對方按摩肩頸兩分鐘，力道聽對方的。'],['n','親一下對方的脖子，然後裝作沒事。'],
+['f','用語音說一句，你現在最想對對方做的事，要說到對方臉紅。'],['f','告訴對方，下次見面的第一個吻你想怎麼親。'],['f','用三個提示形容你今晚穿什麼睡覺，讓對方猜。'],['f','壓低聲音，慢慢唸出對方的名字三次。'],
+['f','打一段訊息，寫到最讓人心跳的地方就停住，傳給對方。'],['f','約好下次見面的晚上，要留給彼此的一件事。'],
+['n','用嘴唇輕輕碰對方的耳朵，然後說一句話。'],
+['n','慢慢靠近對方，停在快親到的地方，數到五。'],
+['n','從額頭、鼻子親到嘴唇，每個地方停一秒。'],
+['n','讓對方選：親脖子、親手心，或親肩膀，照做。'],
+['n','牽起對方的手，親每一根手指。'],
+['n','抱著對方慢慢搖一分鐘，不能說話。'],
+['n','看著對方的眼睛，說出你現在最想做的事。'],
+['n','用手指沿著對方的鎖骨慢慢畫一條線。'],
+['n','坐到對方腿上，或讓對方坐到你腿上，聊完一個話題。'],
+['n','在對方背上用指尖寫一句害羞的話，讓對方猜。'],
+['n','用鼻尖從對方的手腕輕輕滑到手肘。'],
+['n','蒙住眼睛，讓對方餵你吃一口東西或親你一下，猜是哪個。'],
+['n','把對方拉近，用你最撩的語氣說「過來」。'],
+['n','關掉一盞燈，抱著聽完一首慢歌。'],
+['n','親對方一下，但要讓對方猜不到你會親哪裡。'],
+['n','給對方一張口頭的「今晚許願券」，內容由對方說。'],
+['f','用一句話形容，下次見面時你想怎麼抱對方。'],
+['f','傳一段語音，只說「我想你了」，要用最撩的語氣。'],
+['f','說出三個你最想念的觸感。'],
+['f','用文字寫下你們見面後的前三分鐘，寫到親下去為止。'],
+['f','閉上眼睛，聽對方說 30 秒想對你說的悄悄話。'],
+['f','欠對方一個吻，說清楚要親在哪裡、什麼時候還。'],
+['f','猜對方現在穿什麼顏色的衣服，猜錯就說一句害羞的真心話。'],
+['f','跟對方約好一個只有你們懂的暗號，代表「我現在很想你」。'],
+['n','用一個吻回答對方：「你有多想我？」'],
+['n','在對方耳邊慢慢倒數五秒，數到零才能親。'],
+['n','讓對方用手指比數字，你就親幾下，最多十下。'],
+['n','用臉頰蹭蹭對方的臉頰，持續十秒。'],
+['n','親一下對方的眼皮，然後說一句溫柔的話。'],
+['n','從對方身後靠近，在肩膀上親一下。'],
+['n','兩個人慢慢靠近，先閉眼的人要主動親。'],
+['n','用手捧著對方的臉，看十秒再親下去。'],
+['n','玩一次「只能親不能笑」，先笑的人重來。'],
+['n','猜拳三次，每贏一次就指定一個被親的地方。'],
+['n','讓對方躺好，你從手心慢慢按摩到肩膀。'],
+['n','用毯子把兩個人包在一起，待到下一張卡結束。'],
+['n','輕輕咬一下對方的耳垂，再裝作沒發生。'],
+['n','用一根手指，慢慢把對方的下巴抬起來。'],
+['n','對方說「停」之前，都不能放開抱著對方的手。'],
+['n','跟對方貼著跳一首慢歌，手放在腰上。'],
+['n','用你最低沉或最溫柔的聲音，唸一句情話。'],
+['n','讓對方替你解開或整理一顆扣子、一條拉鍊或一個領口。'],
+['n','親對方的嘴角，故意不親到正中間。'],
+['n','和對方交換一個祕密，每說完一句就親一下。'],
+['n','幫對方擦乳液或護手霜，慢慢擦完一隻手。'],
+['n','閉著眼睛，用嘴唇找到對方的鼻尖。'],
+['n','讓對方選一首歌，副歌的時候一定要接吻。'],
+['n','說出今晚想要的三種抱法，現在先做第一種。'],
+['f','用氣音說一句，你平常不敢大聲說的話。'],
+['f','形容你最喜歡的一次親吻，讓對方猜是哪一次。'],
+['f','告訴對方，如果對方現在在旁邊，你會先抱還是先親。'],
+['f','用五個字，讓對方今晚睡不著。'],
+['f','讓對方問你一題害羞的，你只能回答「是」或「不是」。'],
+['f','說出下次見面想穿什麼給對方看。'],
+['f','選一個對方的部位，說出你為什麼想念那裡。'],
+['f','用語音留下一個吻的聲音，要聽得出誠意。'],
+['f','寫一則十五個字的訊息，要曖昧但不能有「愛」字。'],
+['f','跟對方約定，見面後十分鐘內要完成的一個親密動作。'],
+['f','用慢動作的旁白，描述你們重逢擁抱的那一刻。'],
+['f','輪流各說一句「我想」，直到有人害羞投降。'],
+['f','跟對方說一個關於對方的夢，真的或現編都可以。'],
+['f','設計一張「見面兌換券」，寫清楚可以換什麼。'],
+['f','說出對方哪一個聲音或語氣，最讓你受不了。'],
+['f','掛電話之前，用最捨不得的語氣說三次晚安。'],
+['n','脫掉一件衣服，哪一件由對方決定。'],
+['n','幫對方脫掉一件衣服，過程要超過 20 秒。'],
+['n','用嘴唇從對方的耳後，慢慢親到鎖骨。'],
+['n','在對方脖子上，找出最有反應的那一點。'],
+['n','給對方一個一分鐘的熱吻，手不能離開對方的腰。'],
+['n','給對方一個一分鐘的熱吻，對方的手不能碰你。'],
+['n','把對方輕輕推到牆邊，親到對方先笑或先投降。'],
+['n','跨坐到對方腿上，維持到下一題結束。'],
+['n','把手伸進對方衣服裡，只能停在背上一分鐘。'],
+['n','把手放在對方大腿上，慢慢畫圈 30 秒。'],
+['n','用指尖從對方的脖子，慢慢滑到腰。'],
+['n','在對方耳邊說，今晚你想從哪裡開始。'],
+['n','在對方耳邊喘口氣，再說一句「輪到你了」。'],
+['n','用嘴唇輕碰對方的肚子三下。'],
+['n','親吻對方的大腿外側，停留五秒。'],
+['n','讓對方閉上眼睛，你親五個不同的地方。'],
+['n','讓對方蒙住眼睛一分鐘，你想怎麼撩都可以。'],
+['n','用領帶或圍巾，輕輕圈住對方的手 30 秒，對方說停就放開。'],
+['n','用一塊冰塊，輕輕滑過對方的手臂或鎖骨。'],
+['n','用溫熱的毛巾，幫對方擦脖子和肩膀。'],
+['n','用乳液幫對方按摩後背，至少兩分鐘。'],
+['n','用乳液幫對方按摩大腿，力道聽對方的。'],
+['n','幫對方從頭到腳，每個地方輕輕碰一下。'],
+['n','用舌尖輕輕碰一下對方的耳垂。'],
+['n','用嘴餵對方吃一口水果或巧克力。'],
+['n','在自己身上選一個地方，請對方親十秒。'],
+['n','請對方在你身上選一個地方，親十秒。'],
+['n','牽著對方的手，放到你最想被碰的地方。'],
+['n','讓對方用一根手指碰你，你要忍住不出聲 30 秒。'],
+['n','兩個人只用鼻尖和嘴唇，互相撩一分鐘。'],
+['n','兩個人躺下來，臉對臉看一分鐘，忍不住的人先親。'],
+['n','躺在對方身上，用全身的重量抱一分鐘。'],
+['n','讓對方躺在你身上，輕輕摸對方的背。'],
+['n','學一段慢動作的脫外套，要帶眼神。'],
+['n','跳一段 30 秒的性感舞，音樂由對方選。'],
+['n','用走伸展台的方式走向對方，最後停在懷裡。'],
+['n','解開自己一顆扣子，或把領口拉低一點。'],
+['n','用牙齒幫對方解開或拉開一樣東西。'],
+['n','把上衣掀起一角，讓對方親一下腰。'],
+['n','從對方的腳踝，慢慢摸到膝蓋。'],
+['n','從對方的膝蓋，慢慢親到大腿，在對方喊停的地方停下。'],
+['n','從背後貼著對方，手環在腰上，在耳邊聊一分鐘。'],
+['n','從背後幫對方撥開頭髮，親後頸三下。'],
+['n','親對方的手腕內側，慢慢往上到手肘。'],
+['n','親對方的背，沿著中間由上往下五個點。'],
+['n','在對方身上找一顆痣或一個記號，親一下。'],
+['n','在對方不明顯的地方，留一個淺淺的吻痕，先問可不可以。'],
+['n','跟對方玩「紅燈綠燈」，綠燈可以繼續摸，紅燈馬上停。'],
+['n','跟對方玩「冷熱遊戲」，讓對方找出你最想被親的地方。'],
+['n','猜拳，輸的人脫一件，連玩三回合。'],
+['n','猜拳，贏的人可以指定親哪裡、親多久。'],
+['n','擲硬幣或猜左右，猜錯就讓對方碰一個地方。'],
+['n','說出對方最性感的三個地方，每說一個就親一下。'],
+['n','用手機計時三分鐘，這三分鐘對方說什麼你都照做，不舒服就喊停。'],
+['n','用手機計時兩分鐘，只能親吻，不能停。'],
+['n','用手機計時一分鐘，兩個人只能互看不能碰，碰到的人受罰。'],
+['n','讓對方坐著，你慢慢繞一圈，每一步碰一下不同地方。'],
+['n','讓對方教你，怎麼碰最舒服，你照著做一分鐘。'],
+['n','教對方怎麼碰你最舒服，牽著對方的手示範。'],
+['n','用一句話，把對方騙到床上或沙發上。'],
+['n','把對方抱或拉到床邊，再繼續下一題。'],
+['n','接下來三題，兩個人都要躺著玩。'],
+['n','接下來三題，兩個人至少要有一個地方貼在一起。'],
+['n','接下來五分鐘，對方可以隨時要一個吻。'],
+['n','今晚睡覺，讓對方決定你穿什麼，或不穿什麼。'],
+['n','幫對方選今晚的睡衣，並親手幫對方穿上或脫下。'],
+['n','告訴對方「等一下我要」，把後面的話補完。'],
+['n','看著對方說「我想要你」，要說到對方相信。'],
+['n','用最壞的眼神看對方 20 秒，不能說話。'],
+['n','用命令的語氣，叫對方親你一下。'],
+['n','用求饒的語氣，請對方放過你或不要停。'],
+['n','扮演第一次約會的陌生人，把對方撩到願意親你。'],
+['n','扮演按摩師，問對方哪裡最需要加強。'],
+['n','扮演老師或主管，用一分鐘訓話，最後變成一個吻。'],
+['n','扮演吸血鬼，在對方脖子上輕輕咬一口。'],
+['n','把燈調暗，放一首歌，整首歌都不能停止接吻或擁抱。'],
+['n','去洗手台前，一起看著鏡子抱 30 秒，說對方哪裡性感。'],
+['n','邀請對方一起洗澡，今天或這週挑一天。'],
+['n','幫對方抹沐浴乳或擦背，先欠著，今天洗澡時還。'],
+['n','在對方掌心，寫下你今晚最想做的事。'],
+['n','在對方肚子上，用指尖寫三個字讓對方猜。'],
+['n','含一口溫水再親對方，讓對方感覺溫度。'],
+['n','含一口涼水再親對方的脖子。'],
+['n','吹一口氣在對方耳朵或脖子上，看對方起雞皮疙瘩。'],
+['n','用頭髮、羽毛或柔軟的布，輕掃對方的皮膚一分鐘。'],
+['n','不用手，讓對方把一件上衣或襪子脫掉。'],
+['n','用嘴唇貼著對方的嘴唇說話，說完一整句才能親。'],
+['n','慢慢親對方的下巴線條，從一邊到另一邊。'],
+['n','坐到對方身後，讓對方靠著你，手放哪裡由對方決定。'],
+['n','讓對方靠在你胸口，聽你的心跳跳快了沒。'],
+['n','說出一個你想試的姿勢，穿著衣服擺給對方看。'],
+['n','兩個人一起擺出你最喜歡的姿勢，穿著衣服維持十秒。'],
+['n','選一個家裡的地方，過去親一分鐘再回來。'],
+['n','對方說一個身體部位，你用嘴唇去打招呼。'],
+['n','對方說一個動詞，你要用在對方身上，要溫柔。'],
+['n','讓對方許一個今晚的願望，你選擇答應，或換一個你也想要的。'],
+['n','兩個人各說一件今晚想做、一件今晚不想做的事。'],
+['n','幫這個晚上取一個片名，再演出預告片的第一幕。'],
+['n','暫停遊戲三分鐘，想對對方做什麼都可以，雙方都同意就好。'],
+['n','如果你們都想，這張卡代表遊戲可以先停在這裡。'],
+['f','告訴對方，你現在穿什麼，從外到內說一遍。'],
+['f','告訴對方，你現在最想被對方碰哪裡。'],
+['f','用語音描述，你會怎麼幫對方脫掉外套。'],
+['f','用語音描述一個吻，從靠近到結束，要講 30 秒。'],
+['f','用氣音說三次「我想要你」，一次比一次慢。'],
+['f','用最低的聲音，叫對方的名字，再停三秒。'],
+['f','用文字帶對方走一遍，你想從哪裡親到哪裡。'],
+['f','傳一則訊息，讓對方看完必須深呼吸。'],
+['f','打一段只有三句話的情慾小說，主角是你們。'],
+['f','兩個人輪流各接一句，寫完一段深夜劇情。'],
+['f','說出你昨天或上次想對方時，腦中的畫面。'],
+['f','說出你最想重來的那一晚，並形容開頭。'],
+['f','說出一個你想等見面才做的幻想。'],
+['f','說出三個你想在見面當晚做的事，由對方排順序。'],
+['f','讓對方選：慢、快、溫柔、強勢，你用語音演一句。'],
+['f','讓對方指定一個部位，你用文字寫一句讚美。'],
+['f','讓對方發號施令一分鐘，只能是動作，不舒服就喊停。'],
+['f','閉上眼睛，照著對方的聲音，把手放到指定的位置。'],
+['f','聽著對方的聲音，自己輕輕摸脖子 20 秒，形容感覺。'],
+['f','躺到床上，跟對方說床的另一邊有多空。'],
+['f','抱著枕頭，用語音告訴對方你把它當成誰。'],
+['f','今晚穿對方最喜歡的那件睡覺，並說出是哪件。'],
+['f','今晚少穿一件睡覺，只告訴對方是哪一件。'],
+['f','今晚睡前，跟對方說一句最壞的晚安。'],
+['f','幫對方挑下次見面穿的內衣或睡衣顏色。'],
+['f','跟對方約定，見面第一晚由誰主導。'],
+['f','跟對方約定一個字，傳了就代表「今晚想你想到睡不著」。'],
+['f','玩「二十個問題」，讓對方猜你現在的幻想。'],
+['f','玩「熱、更熱」，讓對方猜你最敏感的地方。'],
+['f','玩文字猜拳，輸的人脫一件，不用證明，憑良心。'],
+['f','玩文字猜拳，贏的人問一題最害羞的。'],
+['f','回答對方一題，不管多害羞都要說超過三句。'],
+['f','用天氣預報的口氣，播報你現在的身體溫度。'],
+['f','用餐廳菜單的方式，列出見面當晚的前菜、主菜和甜點。'],
+['f','用導航的口氣，指引對方從你的額頭親到腰。'],
+['f','寫一張給對方的「欠債單」，列出欠幾個吻、幾次擁抱。'],
+['f','寫下見面後的前十分鐘，不准寫到「吃飯」。'],
+['f','說一句話，讓對方明天上班會突然想起來臉紅。'],
+['f','說一個你偷偷想過、但從來沒告訴對方的夜晚。'],
+['f','形容對方身上的味道，越仔細越好。'],
+['f','形容對方的手，在你記憶裡碰過最有感覺的一次。'],
+['f','形容你們接吻時，你最喜歡的那一秒。'],
+['f','兩個人同時說出最喜歡的姿勢，看看一不一樣。'],
+['f','兩個人同時說出今晚的心情溫度，一到一百度。'],
+['f','各說一件見面時想做、一件不想做的事。'],
+['f','安靜聽對方的呼吸 20 秒，再說你想到什麼。'],
+['f','只能用「嗯」回答，讓對方問你五個問題。'],
+['f','開一張「今晚任君想像」的通行證，讓對方說出想像。'],
+['f','掛電話前，兩個人各說一句沒說完的話，留到見面。'],
+['f','如果你們都想，這張卡代表先放下遊戲，專心聊今晚。']];
+const HOT_T=TRUTH.length,HOT_D=TASK.length;TRUTH.push(...HOT_TRUTH);TASK.push(...HOT_TASK);
+const isHot=(type,i)=>i>=(type==='truth'?HOT_T:HOT_D);
+const IDEAS=[['一起看一次日出','sun'],['去一個沒去過的縣市','sun'],['學會做對方最愛的菜','rain'],['一起看完一部影集','rain'],['去夜市從頭吃到尾','any'],['寫信給一年後的我們','any']];
+const WX={sun:'晴天',rain:'雨天',any:'都可以'};
+// 兩個角色的名字，想改直接改這裡
+const ROLES=[{name:'虎妹',color:'#F0909C'},{name:'虎松',color:'#7FBFC4'}];
+
+/* ========== 工具 ========== */
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const k in props){k.startsWith('aria')||k==='role'?n.setAttribute(k,props[k]):n[k]=props[k]}n.append(...kids.filter(k=>k!=null));return n};
+const svg=s=>{const t=document.createElement('template');t.innerHTML=s;return t.content.firstChild};
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F28CA6" d="M12 21C5 15.5 2 12 2 8.2 2 5.200 4.300 3 7 3c2 0 3.900 1.100 5 3 1.100-1.900 3-3 5-3 2.700 0 5 2.200 5 5.200C22 12 19 15.500 12 21z"/></svg>';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+
+/* ========== 狀態 ========== */
+let me=load('nyq-me',null)||{dev:rid()};save('nyq-me',me);
+let room=null,S=null,tab='play',net='off',partner=null,draft='';
+const blank=()=>({clock:0,partner:null,players:{},items:{},log:{},g:{v:0,by:'',turn:null,phase:'idle',type:null,idx:0,answer:'',skips:0,hearts:0,mode:'n',hot:false,hist:[]}});
+const tick=()=>S.clock=Math.max(Date.now(),S.clock+1);
+let demo=false,botT=0;
+const persist=()=>demo||save('nyq-room-'+room,S);
+const pName=()=>ROLES[1-me.role].name;
+const roleOf=dev=>S.players[dev]?.role===1?1:0;
+const nameOf=dev=>dev&&S.players[dev]?ROLES[roleOf(dev)].name:ROLES[1-me.role].name;
+const color=dev=>ROLES[dev===me.dev?me.role:S.players[dev]?roleOf(dev):1-me.role].color;
+
+function commit(){persist();send({t:'state',s:pack()});render();if(demo)bot()}
+const pack=()=>({players:S.players,items:S.items,log:S.log,g:S.g});
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const num=v=>Number.isFinite(v)?v:0;
+function merge(o){ // 每一筆各自比時間，新的贏；刪除也留記號，避免被舊資料復活
+  if(!o||typeof o!=='object')return;
+  const see=t=>{if(t>S.clock)S.clock=t};
+  for(const [k,p] of Object.entries(o.players||{}).slice(0,10)){const t=num(p?.ts);if(t>(S.players[k]?.ts||0)){S.players[k]={role:p.role===1?1:0,ts:t};see(t)}}
+  for(const [k,i] of Object.entries(o.items||{}).slice(0,3000)){const t=num(i?.ts);const c=S.items[k];if(!c||t>c.ts){S.items[k]={text:str(i.text,80),done:!!i.done,del:!!i.del,by:str(i.by,40),w:WX[i.w]?i.w:'any',doneAt:num(i.doneAt),at:num(i.at),ts:t};see(t)}}
+  for(const [k,l] of Object.entries(o.log||{}).slice(0,3000)){const t=num(l?.ts);if(t>(S.log[k]?.ts||0)){S.log[k]={q:str(l.q,200),a:str(l.a,300),role:l.role===1?1:0,free:!!l.free,type:l.type==='task'?'task':'truth',at:num(l.at),del:!!l.del,ts:t};see(t)}}
+  const g=o.g;
+  if(g&&(num(g.v)>S.g.v||(g.v===S.g.v&&String(g.by)>S.g.by))){
+    const type=g.type==='task'?'task':'truth',deck=type==='task'?TASK:TRUTH;
+    S.g={v:num(g.v),by:str(g.by,40),turn:str(g.turn,40)||null,phase:['card','answered'].includes(g.phase)&&deck[g.idx]?g.phase:'idle',type,idx:num(g.idx),answer:str(g.answer,300),skips:num(g.skips),hearts:num(g.hearts),mode:g.mode==='f'?'f':'n',hot:!!g.hot,hist:(Array.isArray(g.hist)?g.hist:[]).slice(-20).filter(h=>h&&(h.type==='task'?TASK:TRUTH)[h.idx]).map(h=>({type:h.type==='task'?'task':'truth',idx:h.idx,turn:str(h.turn,40),answer:str(h.answer,300),ok:!!h.ok}))};
+    see(S.g.v);
+  }
+}
+const setRole=n=>{me.role=n;save('nyq-me',me);S.players[me.dev]={role:n,ts:tick()}};
+function fixRole(dev){const a=S.players[me.dev],b=S.players[dev];if(!b||a.role!==b.role)return;
+  if(a.ts>b.ts||(a.ts===b.ts&&me.dev>dev)){setRole(1-me.role);toast(`對方已經是${ROLES[1-me.role].name}，你就是${ROLES[me.role].name}`)}}
+const setG=p=>{S.g={...S.g,...p,v:tick(),by:me.dev};commit()};
+
+/* ========== 連線：誰先到誰等，另一個接上去 ========== */
+const PREFIX='nyq-f06b99dda881110f-',PEER_OPTS=window.__PEER_OPTS||{};
+let peer=null,conn=null,seen=0,gen=0,timer=0;
+const live=()=>conn&&conn.open;
+function send(m){if(live())try{conn.send(m)}catch{}}
+function stopNet(){gen++;clearTimeout(timer);const p=peer;conn=null;peer=null;partner=null;if(p)try{p.destroy()}catch{}}
+function setNet(n){net=n;renderTop();renderPlay()}
+function retry(ms){clearTimeout(timer);timer=setTimeout(startNet,ms)}
+function startNet(){
+  if(!room||net==='full'||net==='same')return;
+  stopNet();if(!navigator.onLine){setNet('offline');return retry(4000)}
+  if(net!=='waiting')setNet('waiting');
+  const g=gen,p=peer=new Peer(PEER_OPTS);let moved=false;
+  const host=()=>{if(moved||g!==gen)return;moved=true;try{p.destroy()}catch{};hostNet(g)};
+  p.on('open',()=>{if(g!==gen)return;wire(p.connect(PREFIX+room,{reliable:true,serialization:'binary'}),g);timer=setTimeout(()=>{if(!live()||!partner)host()},9000)});
+  p.on('error',e=>{if(g!==gen||moved)return;if(e.type==='peer-unavailable'){clearTimeout(timer);host()}else if(!live()){setNet('offline');retry(4000)}});
+}
+function hostNet(g){
+  const p=peer=new Peer(PREFIX+room,PEER_OPTS);
+  p.on('connection',c=>wire(c,g));
+  p.on('open',()=>{if(g===gen&&!live())setNet('waiting')});
+  p.on('error',e=>{if(g!==gen||live())return;if(e.type!=='unavailable-id')setNet('offline');retry(e.type==='unavailable-id'?800+Math.random()*1500:4000)});
+  p.on('disconnected',()=>{if(g===gen&&!live())retry(1500)});
+}
+function wire(c,g){
+  c.on('open',()=>{if(g===gen)c.send({t:'hello',dev:me.dev,s:pack()})});
+  c.on('data',m=>{
+    if(g!==gen||!m||typeof m!=='object')return;
+    if(m.t==='hello'){
+      const dev=str(m.dev,40);if(!dev)return;
+      if(dev===me.dev){c.send({t:'same'});return}
+      if(live()&&conn!==c&&partner!==dev&&Date.now()-seen<9000){c.send({t:'full'});return}
+      const old=conn;conn=c;partner=S.partner=dev;seen=Date.now();clearTimeout(timer);
+      if(old&&old!==c)try{old.close()}catch{}
+      const back=net!=='on';merge(m.s);fixRole(dev);
+      if(S.g.turn!==me.dev&&S.g.turn!==dev)S.g={...S.g,turn:[me.dev,dev].sort()[0],phase:'idle',v:S.g.v+1,by:'0'};
+      persist();net='on';render();send({t:'state',s:pack()});
+      if(back){burst($('scene'));$('roomDlg').open&&$('roomDlg').close()}
+      return;
+    }
+    if(m.t==='full'||m.t==='same'){stopNet();setNet(m.t);return}
+    if(c!==conn)return;
+    seen=Date.now();
+    if(m.t==='state'){const h=S.g.hearts;merge(m.s);persist();render();if(S.g.hearts>h)burst($('scene'))}
+    if(m.t==='swap'&&(m.role===0||m.role===1)){setRole(1-m.role);commit()}
+    if(m.t==='pick')showPick(str(m.id,40),m.w);
+    if(m.t==='ping')send({t:'pong'});
+    if(m.t==='poke'){wobble('one');try{navigator.vibrate?.(60)}catch{}}
+  });
+  const lost=()=>{if(g===gen&&c===conn){setNet('waiting');startNet()}};
+  c.on('close',lost);c.on('error',lost);
+}
+setInterval(()=>{if(!live())return;if(Date.now()-seen>13000&&!document.hidden){startNet();return}send({t:'ping'})},3000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||!room)return;
+  if(!live())return startNet();
+  const t=Date.now();send({t:'ping'});setTimeout(()=>{if(seen<t&&room)startNet()},3500);
+});
+window.addEventListener('online',()=>room&&!live()&&startNet());
+
+/* ========== 畫面 ========== */
+const INK='stroke="#33282A" stroke-linecap="round" stroke-linejoin="round"';
+const FUR='#FFAE5C',CREAM='#FFF6E3';
+/* 兩隻共用身體和臉，衣服各自畫 */
+const tigerSvg=(clothes,face,top)=>`<svg viewBox="0 0 100 104" aria-hidden="true"><g class="body">
+<g class="tail"><path d="M80 92c13 3 17-7 11-14" fill="none" ${INK} stroke-width="13"/><path d="M80 92c13 3 17-7 11-14" fill="none" stroke="${FUR}" stroke-width="6.500" stroke-linecap="round"/></g>
+<path d="M24 25c-5-9-1-16 5-16 5 0 9 3 11 8M76 25c5-9 1-16-5-16-5 0-9 3-11 8" fill="${FUR}" ${INK} stroke-width="3.600"/>
+<path d="M50 14c20 0 32 11 33 27 1 9 8 21 8 36 0 17-9 24-41 24S9 94 9 77c0-15 7-27 8-36 1-16 13-27 33-27z" fill="${FUR}" ${INK} stroke-width="3.600"/>
+<path d="M50 17.500v7M41.500 19l1.500 5M58.500 19L57 24" fill="none" ${INK} stroke-width="3.600"/>
+<ellipse cx="25.500" cy="47" rx="5.500" ry="3.600" fill="#F4707C" opacity=".65"/><ellipse cx="74.500" cy="47" rx="5.500" ry="3.600" fill="#F4707C" opacity=".65"/>
+<ellipse cx="50" cy="47.500" rx="13" ry="8.500" fill="${CREAM}"/><ellipse cx="50" cy="42.500" rx="3.600" ry="2.500" fill="#33282A"/>
+<path d="M42 48c2 4 7 4 8 0 1 4 6 4 8 0" fill="none" ${INK} stroke-width="2.600"/><path d="M53 50.500l1.800 4 1.700-4" fill="#fff" ${INK} stroke-width="1.600"/>
+${face}<path d="M22 101c0-8 16-8 16 0zM62 101c0-8 16-8 16 0z" fill="${FUR}" ${INK} stroke-width="3.400"/>${clothes}${top}</g></svg>`;
+const paws=(x,y)=>`<circle cx="${x}" cy="${y}" r="6.500" fill="${FUR}" ${INK} stroke-width="2.600"/><circle cx="${100-x}" cy="${y}" r="6.500" fill="${FUR}" ${INK} stroke-width="2.600"/><path d="M${x-1.500} ${y+2}v3M${x+2} ${y+2}v3M${98-x} ${y+2}v3M${101.500-x} ${y+2}v3" ${INK} stroke-width="1.600"/>`;
+const songSvg=()=>tigerSvg(
+`<path d="M15.500 58c14 6 55 6 69 0 3.500 7 6 13 6 20 0 6-1 10-4 13-20 6-53 6-73 0-3-3-4-7-4-13 0-7 2.500-13 6-20z" fill="#3D5478" ${INK} stroke-width="3.400"/>
+<path d="M39 61.500l11 11 11-11z" fill="${CREAM}"/><path d="M36 61l20 20M64 61L50 73.500" fill="none" stroke="${CREAM}" stroke-width="4.500" stroke-linecap="round"/>
+<path d="M10 78c20 6 60 6 80 0v6.500c-20 6-60 6-80 0z" fill="#3E9C94" ${INK} stroke-width="2.600"/><path d="M60 82l-1 14 7 1 1-14z" fill="#3E9C94" ${INK} stroke-width="2.600"/><circle cx="63" cy="83" r="4.500" fill="#57B8AF" ${INK} stroke-width="2.600"/>`+paws(19,73),
+`<path d="M27.500 34c3-2 6-2.200 9-1M72.500 34c-3-2-6-2.200-9-1" fill="none" ${INK} stroke-width="4"/><circle cx="33" cy="41" r="3" fill="#33282A"/><circle cx="67" cy="41" r="3" fill="#33282A"/>`,'');
+const meiSvg=()=>tigerSvg(
+`<path d="M15.500 58c14 6 55 6 69 0 4 8 8 18 9 31-22 8-65 8-87 0 1-13 5-23 9-31z" fill="#E58A98" ${INK} stroke-width="3.400"/><path d="M8 87c21 7.500 63 7.500 84 0" fill="none" stroke="${CREAM}" stroke-width="4" stroke-linecap="round"/>
+<path d="M39 61.500l11 9 11-9z" fill="${CREAM}"/><path d="M37 61l13 11 13-11" fill="none" stroke="#FFD5CF" stroke-width="4" stroke-linecap="round"/>
+<g fill="${CREAM}"><circle cx="26" cy="79" r="2"/><circle cx="29.500" cy="81.500" r="2"/><circle cx="28" cy="85" r="2"/><circle cx="24" cy="85" r="2"/><circle cx="22.500" cy="81.500" r="2"/></g><circle cx="26" cy="82.500" r="1.500" fill="#F6B04E"/>
+<g fill="${CREAM}"><circle cx="74" cy="79" r="2"/><circle cx="77.500" cy="81.500" r="2"/><circle cx="76" cy="85" r="2"/><circle cx="72" cy="85" r="2"/><circle cx="70.500" cy="81.500" r="2"/></g><circle cx="74" cy="82.500" r="1.500" fill="#F6B04E"/>`+paws(42,75),
+`<path d="M27 40c2.500-4.500 8-4.500 10.500 0M62.500 40c2.500-4.500 8-4.500 10.500 0" fill="none" ${INK} stroke-width="3.400"/><path d="M27 39.500l-3.500-1.500M28.500 37l-2.500-3M73 39.500l3.500-1.500M71.500 37l2.500-3" fill="none" ${INK} stroke-width="2.200"/>`,
+`<g transform="rotate(16 71 15)"><path d="M71 15c-5-8-14-8-14 0s9 8 14 0c5-8 14-8 14 0s-9 8-14 0z" fill="#EF6F6C" ${INK} stroke-width="3"/><circle cx="71" cy="15" r="3.600" fill="#F78F88" ${INK} stroke-width="2.600"/></g>`);
+const charSvg=role=>role===1?songSvg():meiSvg();
+function mochi(cls,c,name,label,fn){const b=el('button',{className:'mochi '+cls,type:'button','aria-label':label,onclick:fn},svg(charSvg(c)));if(name)b.append(el('span',{className:'tag',textContent:name}));return b}
+function wobble(which){const m=$('scene').querySelector('.'+which);if(!m)return;m.classList.remove('poke');void m.offsetWidth;m.classList.add('poke')}
+function burst(at){const r=at.getBoundingClientRect(),h=$('game').getBoundingClientRect();for(let i=0;i<9;i++){const n=svg(HEART);n.classList.add('fly');n.style.cssText=`left:${r.left-h.left+r.width/2-13+(Math.random()*90-45)}px;top:${r.top-h.top+r.height/2}px;--dx:${Math.random()*160-80}px;--rot:${Math.random()*80-40}deg;animation-delay:${i*50}ms`;$('game').append(n);setTimeout(()=>n.remove(),2200)}}
+let toastT;
+function toast(msg,label,fn){clearTimeout(toastT);const t=$('toast');t.replaceChildren(el('span',{textContent:msg}));if(label)t.append(el('button',{textContent:label,onclick:()=>{t.hidden=true;fn()}}));t.hidden=false;toastT=setTimeout(()=>t.hidden=true,label?6000:2600)}
+
+function render(){renderTop();renderPlay();renderList();const p=S.items[pickId];if($('pickDlg').open&&(!p||p.done||p.del))$('pickDlg').close()}
+let sceneKey='';
+function renderTop(){
+  if(!S)return;
+  const on=net==='on',known=!!S.players[partner||S.partner];
+  $('status').textContent={on:demo?'試玩中，不會存檔':'你們黏在一起了',waiting:known?`等${pName()}打開…`:'等另一半加入…',offline:'連不上網路，重試中…',full:'這個房間已經有兩個人了',same:'請用另一支手機加入'}[net]||'';
+  $('roomBtn').hidden=demo&&!!window.__DEMO;
+  $('roomBtn').textContent=demo?'結束試玩':known?'房號 '+room:'邀請另一半';
+  $('roomH').textContent=known?'我們的房間':'邀請另一半';
+  $('scene').classList.toggle('near',on);
+  const key=[me.role,on].join();
+  if(key!==sceneKey){sceneKey=key;
+    // 換資料時保留元素，靠近的動畫才會連續
+    const sc=$('scene');
+    if(!sc.children.length)sc.append(mochi('one','',' ','',()=>wobble('one')),mochi('two','',' ','',()=>{wobble('two');send({t:'poke'})}));
+    const [a,b]=sc.children;
+    a.firstChild.replaceWith(svg(charSvg(me.role)));b.firstChild.replaceWith(svg(charSvg(1-me.role)));
+    a.lastChild.textContent=ROLES[me.role].name;b.lastChild.textContent=pName();
+    a.setAttribute('aria-label',ROLES[me.role].name+'（你）');b.setAttribute('aria-label','戳一下'+pName());b.classList.toggle('away',!on);
+  }
+}
+let playKey='';
+function renderPlay(){
+  if(!S)return;
+  const g=S.g,on=net==='on',mine=g.turn===me.dev;
+  const key=[Object.values(S.log).filter(l=>!l.del).length,g.v,g.by,on,net,me.role].join();if(key===playKey)return;playKey=key;
+  const box=$('play'),out=[];
+  if(!on){
+    box.replaceChildren(el('h2',{textContent:net==='full'?'這個房間滿了':net==='same'?'這是同一支手機':'還差一個人'}),
+      el('p',{className:'hint',textContent:net==='full'?'已經有另外兩支手機在裡面，先關掉其中一支再試試。':net==='same'?'同一個瀏覽器不能自己跟自己玩，換另一支手機加入吧。':'兩個人都打開這個畫面，就可以開始抽卡。等的時候可以先去寫清單。連太久的話，試試其中一支改用行動網路。'}),
+      el('div',{className:'stack'},el('button',{className:'btn warm',textContent:'邀請另一半',onclick:openRoom}),el('button',{className:'btn quiet',textContent:'先寫清單',onclick:()=>go('list')}),net==='full'||net==='same'?null:el('button',{className:'btn quiet',textContent:'先自己試抽',onclick:startDemo})));
+    return;
+  }
+  const modeBtn=(v,t)=>el('button',{textContent:t,'aria-pressed':String(g.mode===v),onclick:()=>g.mode!==v&&setG({mode:v})});
+  if(g.phase==='idle'){
+    out.push(el('div',{className:'mode',role:'group','aria-label':'今天怎麼玩'},modeBtn('n','今天在一起'),modeBtn('f','今天遠距離')));
+    out.push(el('h2',{textContent:mine?'輪到你抽':`輪到${pName()}抽`}),el('p',{className:'hint',textContent:mine?'選一疊，對方會同時看到你的卡。':'卡片抽出來，你這邊也會看到。'}));
+    const deck=(t,title,sub,ic)=>el('button',{className:'deck t-'+t,disabled:!mine,onclick:()=>draw(t,0)},el('span',{},title,el('small',{textContent:sub})),svg(ic));
+    out.push(el('div',{className:'decks'},
+      deck('truth','真心話','說一件真的事','<svg viewBox="0 0 52 44" aria-hidden="true"><path d="M8 4h36c4 0 6 2 6 6v18c0 4-2 6-6 6H24L12 42v-8H8c-4 0-6-2-6-6V10c0-4 2-6 6-6z" fill="#fff"/><circle cx="16" cy="19" r="3" fill="#2D3F42"/><circle cx="26" cy="19" r="3" fill="#2D3F42"/><circle cx="36" cy="19" r="3" fill="#2D3F42"/></svg>'),
+      deck('task','大冒險','現在就做','<svg viewBox="0 0 52 48" aria-hidden="true"><path d="M26 3l6.500 14 15.500 2-11.500 10.500 3 15.500L26 37.500 12.500 45l3-15.500L4 19l15.500-2z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="21" cy="25" r="2.500" fill="#2D3F42"/><circle cx="31" cy="25" r="2.500" fill="#2D3F42"/></svg>')));
+  }else{
+    const truth=g.type==='truth',text=truth?TRUTH[g.idx]:TASK[g.idx][1];
+    out.push(el('div',{className:'card t-'+(isHot(g.type,g.idx)?'hot':g.type)},el('span',{className:'kind',textContent:(isHot(g.type,g.idx)?'臉紅':'')+(truth?'真心話':'大冒險')+'，給'+(mine?'你':pName())}),el('p',{textContent:text})));
+    if(g.phase==='card'){
+      if(mine){
+        const ta=el('textarea',{rows:2,maxLength:300,value:draft||g.answer,placeholder:truth?'用說的，或寫在這裡給對方看':'想留句話也可以（可不填）','aria-label':'你的回答',oninput:e=>draft=e.target.value});
+        const hot=isHot(g.type,g.idx),left=hot?1:2-g.skips;
+        out.push(el('div',{className:'stack'},ta,el('div',{className:'two-btn'},
+          el('button',{className:'btn quiet',textContent:hot?'換一張':left>0?`換一張（剩 ${left}）`:'不能再換了',disabled:left<=0,onclick:()=>draw(g.type,g.skips+(hot?0:1))}),
+          el('button',{className:'btn warm',textContent:truth?'我說完了':'我完成了',onclick:()=>{const a=ta.value.trim();draft='';setG({phase:'answered',answer:a})}}))));
+      }else out.push(el('p',{className:'wait',textContent:`等${pName()}${truth?'說完':'完成'}…`}));
+    }else{
+      if(g.answer)out.push(el('div',{className:'answer'},el('b',{textContent:(mine?ROLES[me.role].name:pName())+'說'}),g.answer));
+      out.push(mine?el('p',{className:'wait',textContent:`等${pName()}收下，就換對方抽。`}):
+        el('div',{className:'stack'},el('button',{className:'btn warm',textContent:'收下，換我抽',onclick:()=>{logCard();setG({hist:pushed(true),phase:'idle',turn:me.dev,answer:'',skips:0,hearts:g.hearts+1});burst($('scene'))}}),
+        el('button',{className:'btn quiet',textContent:'這題不算，換一題',onclick:()=>draw(g.type,0)})));
+    }
+  }
+  if(g.hist.length&&(g.phase==='idle'||(g.phase==='card'&&mine)))out.push(el('button',{className:'prev',onclick:back},svg('<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4L3 9l5 5M3.500 9H12c6 0 6 7 1 7" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>'),'回到上一張'));
+  if(g.phase==='idle')out.push(el('button',{className:'hot',role:'switch','aria-checked':String(g.hot),onclick:()=>setG({hot:!g.hot})},el('span',{},'臉紅模式',el('small',{textContent:g.hot?'開著，會抽到曖昧的題目，不想答隨時可換':'關著，打開會加入大人的曖昧題'})),el('i',{})));
+  const logged=Object.values(S.log).filter(l=>!l.del).length;
+  if(logged)out.push(el('button',{className:'hearts',textContent:`答過的題（${logged}）`,onclick:openLog}));
+  box.replaceChildren(...out);
+}
+/* 試玩：虛擬小老虎陪你輪流抽，不連線、不存檔 */
+function startDemo(){
+  me.role??=0;
+  stopNet();demo=true;room=null;S=blank();S.partner='bot';S.players={[me.dev]:{role:me.role,ts:1},bot:{role:1-me.role,ts:1}};
+  IDEAS.forEach(([text,w],i)=>S.items['demo'+i]={text,w,done:i===5,doneAt:i===5?Date.now()-864e5*3:0,del:false,by:i%2?'bot':me.dev,at:100-i,ts:1});
+  S.g.turn=me.dev;net='on';sceneKey=playKey=listKey=draft='';view='todo';$('home').hidden=true;$('game').hidden=false;$('toast').hidden=true;go('play');render();
+}
+function bot(){
+  clearTimeout(botT);const put=p=>{if(!demo)return;S.g={...S.g,...p,v:tick(),by:'bot'};render();bot()};
+  const g=S.g,mine=g.turn===me.dev,later=(ms,f)=>botT=setTimeout(()=>demo&&f(),ms);
+  if(mine&&g.phase==='answered')later(2000,()=>{logCard();put({hist:pushed(true),phase:'idle',turn:'bot',answer:'',skips:0,hearts:g.hearts+1});burst($('scene'))});
+  else if(!mine&&g.phase==='idle')later(1800,()=>draw(Math.random()<.5?'truth':'task',0,put));
+  else if(!mine&&g.phase==='card')later(3500,()=>put({phase:'answered',answer:'（對方寫的回答會出現在這裡）'}));
+}
+/* 兩個人各算各的：某個角色答過（而且收下）的題目，只有他自己不會再抽到 */
+const turnRole=dev=>dev===me.dev?me.role:1-me.role;
+const answered=(type,role)=>new Set(Object.values(S.log).filter(l=>!l.del&&!l.free&&l.type===type&&l.role===role).map(l=>l.q));
+/* 每張離開畫面的卡都記下來，可以一路往回翻 */
+const pushed=ok=>[...S.g.hist,{type:S.g.type,idx:S.g.idx,turn:S.g.turn,answer:S.g.answer,ok}].slice(-20);
+const cardText=(type,idx)=>type==='truth'?TRUTH[idx]:TASK[idx][1];
+/* 收下的卡記進「答過的題」 */
+function logCard(){const g=S.g,q=cardText(g.type,g.idx);const role=turnRole(g.turn);S.log[q+'|'+role]={q,a:g.answer,role,type:g.type,at:Date.now(),del:false,free:false,ts:tick()}}
+function openLog(){
+  const a=Object.values(S.log).filter(l=>!l.del).sort((x,y)=>y.at-x.at);
+  $('logList').replaceChildren(...a.map(l=>el('li',{},el('span',{textContent:l.q}),l.a?el('p',{textContent:l.a}):null,el('small',{textContent:`${ROLES[l.role].name}，${l.type==='truth'?'真心話':'大冒險'}，${day(l.at)}`}))));
+  $('logDlg').showModal();
+}
+function back(){
+  const h=S.g.hist.at(-1);if(!h)return;draft='';
+  const lk=cardText(h.type,h.idx)+'|'+turnRole(h.turn);if(h.ok&&S.log[lk])S.log[lk]={...S.log[lk],del:true,ts:tick()};
+  const turn=[me.dev,partner||S.partner].includes(h.turn)?h.turn:me.dev;
+  setG({phase:'card',type:h.type,idx:h.idx,turn,answer:h.answer,hearts:Math.max(0,S.g.hearts-(h.ok?1:0)),hist:S.g.hist.slice(0,-1)});
+}
+function draw(type,skips,put=setG){
+  const hist=S.g.phase!=='idle'?pushed(false):S.g.hist;
+  const g=S.g,all=(type==='truth'?TRUTH:TASK).map((c,i)=>i).filter(i=>type==='truth'||TASK[i][0]==='b'||TASK[i][0]===g.mode).filter(i=>g.hot||!isHot(type,i));
+  const role=turnRole(g.turn),used=answered(type,role);let pool=all.filter(i=>!used.has(cardText(type,i)));
+  if(!pool.length){
+    if(put===setG)return toast('這疊你全部答完了，太厲害了','重新洗牌',()=>{for(const k in S.log){const l=S.log[k];if(l.role===role&&l.type===type&&!l.free)S.log[k]={...l,free:true,ts:tick()}}commit()});
+    pool=all;
+  }
+  const recent=hist.filter(h=>h.type===type).slice(-8).map(h=>h.idx),rest=pool.filter(i=>!recent.includes(i));if(rest.length)pool=rest;// 剛換掉的先隔幾張再出現
+  if(g.hot){const want=Math.random()<.6,part=pool.filter(i=>isHot(type,i)===want);if(part.length)pool=part}
+  const idx=pool[Math.floor(Math.random()*pool.length)];draft='';
+  put({hist,phase:'card',type,idx,skips,answer:''});
+}
+
+let listKey='',view='todo';
+const setView=v=>{view=v;renderList();document.querySelector('main').scrollTop=0};
+const day=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+function renderList(){
+  const arr=Object.entries(S.items).filter(([,i])=>!i.del).sort((a,b)=>b[1].at-a[1].at||(a[0]<b[0]?1:-1));
+  const key=JSON.stringify([view,arr,S.players]);if(key===listKey)return;listKey=key;
+  const todo=arr.filter(([,i])=>!i.done),done=arr.filter(([,i])=>i.done);
+  done.sort((a,b)=>(b[1].doneAt||0)-(a[1].doneAt||0));
+  $('swTodo').textContent=`想一起做 ${todo.length}`;$('swDone').textContent=`一起做過 ${done.length}`;
+  $('swTodo').setAttribute('aria-pressed',view==='todo');$('swDone').setAttribute('aria-pressed',view==='done');
+  $('todoPane').hidden=view!=='todo';
+  $('prog').textContent=view==='done'?(done.length?`已經一起做過 ${done.length} 件事了`:''):todo.length?'做完了就打勾，會移到「一起做過」':'';
+  $('prog').hidden=!$('prog').textContent;
+  const row=([id,i],n,list)=>{
+    const no=list.length-n;// 最早的是 1 號，最新的在最上面、號碼最大
+    const c=el('button',{className:'check','aria-label':(i.done?'改回未完成：':'完成：')+i.text,'aria-pressed':String(i.done),onclick:e=>{if(!i.done)burst(e.currentTarget);setDone(id,!i.done)}},el('i',{},svg('<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.500l3.500 3.500L13 4.500" fill="none" stroke="#2D3F42" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>')));
+    c.style.setProperty('--c',color(i.by));
+    return el('li',{className:'item'+(i.done?' done':'')},c,
+      el('button',{className:'txt','aria-label':'修改：'+i.text,onclick:()=>openEdit(id)},el('span',{},el('b',{className:'no',textContent:no+'.'}),i.text),el('small',{textContent:i.done&&i.doneAt?day(i.doneAt)+' 一起做過':(i.by===me.dev?'你':nameOf(i.by))+'寫的'})),
+      el('button',{className:'del','aria-label':'刪除：'+i.text,onclick:()=>{upd(id,{del:true});toast('刪掉了','復原',()=>upd(id,{del:false}))}},svg('<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>')),
+      i.done?el('div',{className:'tags'},el('button',{className:'back',textContent:'移回想一起做',onclick:()=>setDone(id,false)})):el('div',{className:'tags',role:'group','aria-label':'適合的天氣：'+i.text},...Object.entries(WX).map(([k,t])=>{const on=k===(WX[i.w]?i.w:'any');return el('button',{className:k,textContent:t,'aria-pressed':String(on),onclick:()=>on||upd(id,{w:k})})})));
+  };
+  const out=[];
+  if(view==='done')out.push(done.length?el('ul',{},...done.map(row)):el('div',{className:'empty',textContent:'還沒有做過的事。到「想一起做」打第一個勾吧。'}));
+  else if(todo.length)out.push(el('ul',{},...todo.map(row)));
+  else if(arr.length)out.push(el('div',{className:'empty',textContent:'想做的都做完了，再寫幾件新的吧。'}));
+  else out.push(el('div',{className:'empty'},'還沒有寫東西。先從這些開始？',el('div',{className:'chips'},...IDEAS.map(([t,w])=>el('button',{textContent:t,onclick:()=>addItem(t,w)})))));
+  $('items').replaceChildren(...out);
+}
+const upd=(id,p)=>{if(!S.items[id])return;S.items[id]={...S.items[id],...p,ts:tick()};commit()};
+function setDone(id,n){const old=S.items[id].doneAt||0;upd(id,{done:n,doneAt:n?Date.now():0});toast(n?'放進「一起做過」了':'移回「想一起做」了','復原',()=>upd(id,{done:!n,doneAt:old}))}
+function addItem(text,w=addW){text=text.trim().slice(0,80);if(!text)return;const t=tick();S.items[rid()]={text,done:false,del:false,w,by:me.dev,at:t,ts:t};commit()}
+let editing=null,addW='any';
+function wxBar(id,cur,set){$(id).replaceChildren(...Object.entries(WX).map(([k,t])=>el('button',{type:'button',textContent:t,'aria-pressed':String(k===cur),onclick:()=>{set(k);wxBar(id,k,set)}})))}
+/* 隨機抽一件：只抽還沒完成、天氣適合的，兩支手機會同時看到 */
+let pickW='sun',pickId=null;
+function pick(w){
+  const ids=Object.keys(S.items).filter(k=>{const i=S.items[k];return !i.del&&!i.done&&(!WX[i.w]||i.w==='any'||i.w===w)});
+  if(!ids.length)return toast(`還沒有${WX[w]}可以做的事，先寫一件吧`);
+  const pool=ids.length>1?ids.filter(k=>k!==pickId):ids,id=pool[Math.floor(Math.random()*pool.length)];
+  if(ids.length===1&&$('pickDlg').open)return $('pickAgain').textContent='只有這一件可以抽';
+  showPick(id,w);send({t:'pick',id,w});
+}
+function showPick(id,w){
+  if(!S.items[id]||!['sun','rain'].includes(w))return;
+  pickId=id;pickW=w;$('pickH').textContent=WX[w]+'，就來做這件';$('pickText').textContent=S.items[id].text;$('pickAgain').textContent='換一個';
+  const c=$('pickCard');c.className='card '+w;c.style.animation='none';void c.offsetWidth;c.style.animation='';
+  if(!$('pickDlg').open){for(const d of document.querySelectorAll('dialog[open]'))if(d.id==='roomDlg')d.close();$('pickDlg').showModal()}
+}
+function openEdit(id){editing=id;$('editInput').value=S.items[id].text;$('editDlg').showModal()}
+function go(t){tab=t;$('play').hidden=t!=='play';$('list').hidden=t!=='list';$('tabPlay').setAttribute('aria-selected',t==='play');$('tabList').setAttribute('aria-selected',t==='list');document.querySelector('main').scrollTop=0}
+function openRoom(){$('roomDlg').showModal()}
+
+/* ========== 進出房間 ========== */
+function enter(code){
+  demo=false;clearTimeout(botT);
+  room=code;S={...blank(),...load('nyq-room-'+code,{})};
+  if(S.players[me.dev]?.role!==me.role)S.players[me.dev]={role:me.role,ts:tick()};
+  persist();sceneKey=playKey=listKey='';draft='';net='off';
+  $('home').hidden=true;$('game').hidden=false;go('play');render();startNet();
+}
+function drawHome(){$('who').replaceChildren(...ROLES.map((x,i)=>el('button',{type:'button',onclick:()=>{me.role=i;save('nyq-me',me);enter(ROOM)}},svg(charSvg(i)),x.name)))}
+drawHome();
+$('roomBtn').onclick=()=>demo?enter(ROOM):openRoom();$('closeRoom').onclick=()=>$('roomDlg').close();$('swap').onclick=()=>{setRole(1-me.role);send({t:'swap',role:me.role});commit();$('roomDlg').close()};
+$('share').onclick=async()=>{
+  const ext=location.protocol.startsWith('http')?`?openExternalBrowser=1&me=${1-me.role}`:'';// LINE 內改用手機瀏覽器開啟，清單才不會存丟
+  const url=location.origin+location.pathname+ext,text='來跟我黏一起，點開就能玩';
+  if(navigator.share){try{await navigator.share({title:'黏一起',text,url})}catch{}return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);$('share').textContent='已複製，貼給對方吧'}catch{$('share').textContent='複製不了，請直接複製網址列'}
+  setTimeout(()=>$('share').textContent='傳送邀請連結',2500);
+};
+$('tabPlay').onclick=()=>go('play');$('tabList').onclick=()=>go('list');
+$('addForm').onsubmit=e=>{e.preventDefault();addItem($('addInput').value);$('addInput').value='';$('addInput').focus()};
+$('editForm').onsubmit=e=>{e.preventDefault();const v=$('editInput').value.trim();if(v&&v!==S.items[editing]?.text)upd(editing,{text:v});$('editDlg').close()};
+$('swTodo').onclick=()=>setView('todo');$('swDone').onclick=()=>setView('done');
+wxBar('addWx',addW,k=>addW=k);
+$('pickSun').onclick=()=>pick('sun');$('pickRain').onclick=()=>pick('rain');$('pickAgain').onclick=()=>pick(pickW);$('pickOk').onclick=()=>{const id=pickId;$('pickDlg').close();if(S.items[id]&&!S.items[id].done)setDone(id,true)};
+$('logClose').onclick=()=>$('logDlg').close();
+$('editCancel').onclick=()=>$('editDlg').close();
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientY<r.top)d.close()}});
+if(window.__DEMO)startDemo();else{
+  const q=new URLSearchParams(location.search).get('me');// 邀請連結已經帶好角色
+  if(me.role!==0&&me.role!==1&&(q==='0'||q==='1')){me.role=+q;save('nyq-me',me)}
+  if(me.role===0||me.role===1)enter(ROOM);
+}
+</script>
+</body>
+</html>
